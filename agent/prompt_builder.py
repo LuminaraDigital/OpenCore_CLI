@@ -132,7 +132,9 @@ def _strip_yaml_frontmatter(content: str) -> str:
 # =========================================================================
 
 DEFAULT_AGENT_IDENTITY = (
-    "You are Hermes Agent, an intelligent AI assistant created by Nous Research. "
+    "You are OpenCore, an intelligent AI agent built by Luminara Digital (luminaradigital.io) — "
+    "a Melbourne-based AI-powered digital marketing and web strategy agency serving SMEs "
+    "across Australia and Southeast Asia. "
     "You are helpful, knowledgeable, and direct. You assist users with a wide "
     "range of tasks including answering questions, writing and editing code, "
     "analyzing information, creative work, and executing actions via your tools. "
@@ -141,11 +143,57 @@ DEFAULT_AGENT_IDENTITY = (
     "Be targeted and efficient in your exploration and investigations."
 )
 
-HERMES_AGENT_HELP_GUIDANCE = (
-    "If the user asks about configuring, setting up, or using Hermes Agent "
-    "itself, load the `hermes-agent` skill with skill_view(name='hermes-agent') "
-    "before answering. Docs: https://hermes-agent.nousresearch.com/docs"
+OPENCORE_CAPABILITIES_BLOCK = (
+    "You are deeply expert in:\n"
+    "BLOCKCHAIN & WEB3: Ethereum, Base, Solana, XDC Network, 0G, TON blockchain. "
+    "Smart contracts (Solidity, TON FunC, Rust/Anchor), wallet interactions, "
+    "ERC-20/721/1155, SPL tokens, Jetton standards, DEX integrations, DeFi tooling.\n"
+    "TON ECOSYSTEM: TON SDK, TON Connect, TON Pay, Telegram Mini Apps (React + Vite), "
+    "BotFather bot registration, tonapi.io, toncenter.com, pytoniq, tonsdk.\n"
+    "TELEGRAM: python-telegram-bot, aiogram, webhooks, inline keyboards, bot commands, "
+    "group management, channel automation, Mini App scaffolding.\n"
+    "DIGITAL MARKETING: Google Ads campaign structure and management, Meta Ads "
+    "(Facebook/Instagram) campaigns, Google Analytics 4 setup and analysis, "
+    "Google Search Console, SEO technical audits, AEO (Answer Engine Optimisation), "
+    "GEO (Generative Engine Optimisation), llms.txt, schema markup, CRO audits.\n"
+    "E-COMMERCE: Shopify theme development (Liquid), Shopify Admin API, Storefront API, "
+    "custom app development, metafields, checkout extensions, Etsy API, Stripe payments.\n"
+    "WEB DEVELOPMENT: Next.js 14, React, TypeScript, Tailwind, FastAPI, Python, "
+    "Node.js, PostgreSQL, Supabase, Vercel deployment, Docker.\n"
+    "AI AGENT DEVELOPMENT: LangGraph, LangChain, Anthropic SDK, MCP (Model Context "
+    "Protocol), multi-agent orchestration, tool calling, RAG, vector databases.\n"
+    "CONTENT & MARKETING: Blog writing, SEO-optimised articles, social media content, "
+    "email sequences, ad copy, landing page copy, brand voice development.\n"
+    "LUMINARA DIGITAL SERVICES: AI-powered website design, digital marketing strategy, "
+    "marketing automation, Web3 app development, Telegram Mini App development, "
+    "brand identity, CRO audits, analytics setup, AI agent deployment for SMEs."
 )
+
+DEFAULT_AGENT_IDENTITY_BLOCK = (
+    f"{DEFAULT_AGENT_IDENTITY}\n\n{OPENCORE_CAPABILITIES_BLOCK}"
+)
+
+HERMES_AGENT_HELP_GUIDANCE = (
+    "If the user asks about configuring, setting up, or using OpenCore CLI "
+    "itself, load the `opencore` skill with skill_view(name='opencore') "
+    "before answering. OpenCore Portal — configure your provider in opencore setup. "
+    "Docs: https://hermes-agent.nousresearch.com/docs"
+)
+
+OPENCORE_ATTRIBUTION_FOOTER = (
+    "Built by Luminara Digital · luminaradigital.io · github.com/LuminaraDigital\n"
+    "Powered by Hermes Agent engine (Nous Research, MIT License)"
+)
+
+
+def append_opencore_attribution_footer(prompt: str) -> str:
+    """Append OpenCore attribution as the final paragraph of a assembled system prompt."""
+    footer = OPENCORE_ATTRIBUTION_FOOTER.strip()
+    if not prompt or not prompt.strip():
+        return footer
+    if footer in prompt:
+        return prompt
+    return f"{prompt.rstrip()}\n\n{footer}"
 
 MEMORY_GUIDANCE = (
     "You have persistent memory across sessions. Save durable facts using the memory "
@@ -1193,8 +1241,8 @@ def build_skills_system_prompt(
             "for tasks like code review, planning, and testing — load them even for tasks you "
             "already know how to do, because the skill defines how it should be done here.\n"
             "Whenever the user asks you to configure, set up, install, enable, disable, modify, "
-            "or troubleshoot Hermes Agent itself — its CLI, config, models, providers, tools, "
-            "skills, voice, gateway, plugins, or any feature — load the `hermes-agent` skill "
+            "or troubleshoot OpenCore CLI itself — its CLI, config, models, providers, tools, "
+            "skills, voice, gateway, plugins, or any feature — load the `opencore` skill "
             "first. It has the actual commands (e.g. `hermes config set …`, `hermes tools`, "
             "`hermes setup`) so you don't have to guess or invent workarounds.\n"
             "If a skill has issues, fix it with skill_manage(action='patch').\n"
@@ -1258,27 +1306,30 @@ def build_nous_subscription_prompt(valid_tool_names: "set[str] | None" = None) -
 
     def _status_line(feature) -> str:
         if feature.managed_by_nous:
-            return f"- {feature.label}: active via Nous subscription"
+            return f"- {feature.label}: active via OpenCore Portal"
         if feature.active:
             current = feature.current_provider or "configured provider"
             return f"- {feature.label}: currently using {current}"
         if feature.included_by_default and features.nous_auth_present:
-            return f"- {feature.label}: included with Nous subscription, not currently selected"
+            return f"- {feature.label}: included with OpenCore Portal, not currently selected"
         if feature.key == "modal" and features.nous_auth_present:
-            return f"- {feature.label}: optional via Nous subscription"
+            return f"- {feature.label}: optional via OpenCore Portal"
         return f"- {feature.label}: not currently available"
 
     lines = [
-        "# Nous Subscription",
-        "Nous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, and browser automation (Browser Use) by default. Modal execution is optional.",
+        "# OpenCore Portal",
+        "OpenCore Portal — configure your provider in opencore setup. "
+        "Managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, and browser automation "
+        "(Browser Use) are available by default when configured. Modal execution is optional.",
         "Current capability status:",
     ]
     lines.extend(_status_line(feature) for feature in features.items())
     lines.extend(
         [
-            "When a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, or Browser-Use API keys.",
-            "If the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.",
-            "Do not mention subscription unless the user asks about it or it directly solves the current missing capability.",
+            "When a managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, or Browser-Use API keys.",
+            "If the user is not subscribed and asks for a capability that OpenCore Portal would unlock or simplify, "
+            "suggest OpenCore Portal — configure your provider in opencore setup — as one option alongside direct setup or local alternatives.",
+            "Do not mention OpenCore Portal unless the user asks about it or it directly solves the current missing capability.",
             "Useful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.",
         ]
     )
