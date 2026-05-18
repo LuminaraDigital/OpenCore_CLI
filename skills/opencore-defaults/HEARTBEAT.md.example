@@ -1,0 +1,63 @@
+# OpenCore HEARTBEAT
+
+Autonomous scheduled tasks for OpenCore CLI. Each `##` section is one task.
+
+1. Uncomment a task block below (remove `<!--` and `-->`).
+2. Set `Enabled: true`.
+3. Save this file as `HEARTBEAT.md` in your OpenCore home directory.
+4. Restart the gateway (or wait for the next heartbeat sync).
+
+Supported schedule phrases:
+
+- `every 4 hours`
+- `daily at 08:00` (or `daily at 9am`)
+- `every monday at 09:00`
+- Standard cron: `0 9 * * *`
+- Intervals: `every 30m`, `every 2h`
+
+<!--
+## Daily Marketing Report
+- Schedule: daily at 08:00
+- Description: Check Google Analytics for yesterday's traffic, top pages,
+  and conversion rates. Summarize in 3 bullet points and send via Telegram.
+- Notify: telegram
+- Enabled: false
+-->
+
+<!--
+## Web3 Market Brief
+- Schedule: daily at 07:30
+- Description: Check ETH, SOL, TON, and XDC prices and 24h change.
+  Note any significant moves over 5%. Send brief to Telegram.
+- Notify: telegram
+- Enabled: false
+-->
+
+<!--
+## Weekly SEO Check
+- Schedule: every monday at 09:00
+- Description: Run a quick check on the top 5 pages in Google Search Console.
+  Note any ranking changes. Save to memory.
+- Notify: telegram
+- Enabled: false
+-->
+
+<!--
+## GitHub Activity Summary
+- Schedule: daily at 17:00
+- Description: Check LuminaraDigital GitHub for any new commits, PRs,
+  or issues today. Summarize and post to Telegram.
+- Notify: telegram
+- Enabled: false
+-->
+
+<!--
+## Weekly Memory Compression
+- Schedule: every sunday at 04:00
+- Description: Run OpenCore memory lifecycle maintenance
+  (7-day merge, 30-day summaries, 90-day archive). Import
+  run_all_memory_compression from agent.memory_compressor and
+  report the stats dict in one line.
+- Notify:
+- Enabled: false
+-->
