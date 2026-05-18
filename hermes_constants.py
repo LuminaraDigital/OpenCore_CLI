@@ -5,29 +5,51 @@ without risk of circular imports.
 """
 
 import os
+import re
 from pathlib import Path
+
+_ACTIVE_PROFILE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
 
 _profile_fallback_warned: bool = False
 
 
-def get_hermes_home() -> Path:
-    """Return the Hermes home directory (default: ~/.hermes).
+def _default_home_path() -> Path:
+    """Default install location when neither OPENCORE_HOME nor HERMES_HOME is set."""
+    return Path.home() / ".opencore"
 
-    Reads HERMES_HOME env var, falls back to ~/.hermes.
+
+def _home_from_env() -> str:
+    """Return OPENCORE_HOME or HERMES_HOME when set (stripped), else empty."""
+    return (
+        os.environ.get("OPENCORE_HOME", "").strip()
+        or os.environ.get("HERMES_HOME", "").strip()
+    )
+
+
+def get_hermes_home() -> Path:
+    """Return the Hermes/OpenCore home directory (default: ~/.opencore).
+
+    Resolution order:
+
+    1. ``OPENCORE_HOME`` — OpenCore installs
+    2. ``HERMES_HOME`` — existing Hermes installs / migration
+    3. ``~/.opencore`` — new installs
+
     This is the single source of truth — all other copies should import this.
 
-    When ``HERMES_HOME`` is unset but an ``active_profile`` file indicates
+    When neither env var is set but an ``active_profile`` file indicates
     a non-default profile is active, logs a loud one-shot warning to
-    ``errors.log`` so cross-profile data corruption is diagnosable instead
-    of silent.  Behavior is unchanged otherwise — we still return
-    ``~/.hermes`` — because raising here would brick 30+ module-level
+    stderr so cross-profile data corruption is diagnosable instead
+    of silent.  Behavior is unchanged otherwise — we still return the
+    default home — because raising here would brick 30+ module-level
     callers that import this at load time.  Subprocess spawners are
-    expected to propagate ``HERMES_HOME`` explicitly (see the systemd
-    template in ``hermes_cli/gateway.py`` and the kanban dispatcher in
-    ``hermes_cli/kanban_db.py``).  See https://github.com/NousResearch/hermes-agent/issues/18594.
+    expected to propagate ``HERMES_HOME`` / ``OPENCORE_HOME`` explicitly
+    (see the systemd template in ``hermes_cli/gateway.py`` and the kanban
+    dispatcher in ``hermes_cli/kanban_db.py``).
+    See https://github.com/NousResearch/hermes-agent/issues/18594.
     """
-    val = os.environ.get("HERMES_HOME", "").strip()
+    val = _home_from_env()
     if val:
         return Path(val)
 
@@ -39,9 +61,11 @@ def get_hermes_home() -> Path:
             # Inline the default-root resolution from get_default_hermes_root()
             # to stay import-safe (this function is called from module scope
             # in 30+ files; we cannot afford to trigger logging setup here).
-            active_path = (Path.home() / ".hermes" / "active_profile")
+            active_path = get_default_hermes_root() / "active_profile"
             active = active_path.read_text().strip() if active_path.exists() else ""
         except (UnicodeDecodeError, OSError):
+            active = ""
+        if active and active != "default" and not _ACTIVE_PROFILE_RE.match(active):
             active = ""
         if active and active != "default":
             _profile_fallback_warned = True
@@ -51,13 +75,18 @@ def get_hermes_home() -> Path:
             # configured, and (b) root-logger propagation would double-emit
             # on consoles where a StreamHandler is already attached.
             import sys
+            fallback = _default_home_path()
+            try:
+                fallback_display = "~/" + str(fallback.relative_to(Path.home()))
+            except ValueError:
+                fallback_display = str(fallback)
             msg = (
-                f"[HERMES_HOME fallback] HERMES_HOME is unset but active "
-                f"profile is {active!r}. Falling back to ~/.hermes, which "
-                f"is the DEFAULT profile — not {active!r}. Any data this "
+                f"[HERMES_HOME fallback] OPENCORE_HOME/HERMES_HOME is unset but "
+                f"active profile is {active!r}. Falling back to {fallback_display}, "
+                f"which is the DEFAULT profile — not {active!r}. Any data this "
                 f"process writes will land in the wrong profile. The "
-                f"subprocess spawner should pass HERMES_HOME explicitly "
-                f"(see issue #18594)."
+                f"subprocess spawner should pass OPENCORE_HOME or HERMES_HOME "
+                f"explicitly (see issue #18594)."
             )
             try:
                 sys.stderr.write(msg + "\n")
@@ -65,36 +94,39 @@ def get_hermes_home() -> Path:
             except Exception:
                 pass
 
-    return Path.home() / ".hermes"
+    return _default_home_path()
 
 
 def get_default_hermes_root() -> Path:
-    """Return the root Hermes directory for profile-level operations.
+    """Return the root Hermes/OpenCore directory for profile-level operations.
 
-    In standard deployments this is ``~/.hermes``.
+    In standard deployments this is ``~/.opencore`` (or ``~/.hermes`` when
+    ``HERMES_HOME`` points at a legacy install).
 
-    In Docker or custom deployments where ``HERMES_HOME`` points outside
-    ``~/.hermes`` (e.g. ``/opt/data``), returns ``HERMES_HOME`` directly
-    — that IS the root.
+    In Docker or custom deployments where ``OPENCORE_HOME`` / ``HERMES_HOME``
+    points outside the default directory (e.g. ``/opt/data``), returns that
+    path directly — that IS the root.
 
-    In profile mode where ``HERMES_HOME`` is ``<root>/profiles/<name>``,
+    In profile mode where the home env is ``<root>/profiles/<name>``,
     returns ``<root>`` so that ``profile list`` can see all profiles.
-    Works both for standard (``~/.hermes/profiles/coder``) and Docker
+    Works both for standard (``~/.opencore/profiles/coder``) and Docker
     (``/opt/data/profiles/coder``) layouts.
 
     Import-safe — no dependencies beyond stdlib.
     """
-    native_home = Path.home() / ".hermes"
-    env_home = os.environ.get("HERMES_HOME", "")
+    native_home = _default_home_path()
+    legacy_native = Path.home() / ".hermes"
+    env_home = _home_from_env()
     if not env_home:
         return native_home
     env_path = Path(env_home)
-    try:
-        env_path.resolve().relative_to(native_home.resolve())
-        # HERMES_HOME is under ~/.hermes (normal or profile mode)
-        return native_home
-    except ValueError:
-        pass
+    for root in (native_home, legacy_native):
+        try:
+            env_path.resolve().relative_to(root.resolve())
+            # Home env is under the standard or legacy default root
+            return root
+        except ValueError:
+            continue
 
     # Docker / custom deployment.
     # Check if this is a profile path: <root>/profiles/<name>
@@ -103,7 +135,7 @@ def get_default_hermes_root() -> Path:
     if env_path.parent.name == "profiles":
         return env_path.parent.parent
 
-    # Not a profile path — HERMES_HOME itself is the root
+    # Not a profile path — the configured home itself is the root
     return env_path
 
 
@@ -143,17 +175,17 @@ def get_hermes_dir(new_subpath: str, old_name: str) -> Path:
 
 
 def display_hermes_home() -> str:
-    """Return a user-friendly display string for the current HERMES_HOME.
+    """Return a user-friendly display string for the current home directory.
 
     Uses ``~/`` shorthand for readability::
 
-        default:  ``~/.hermes``
-        profile:  ``~/.hermes/profiles/coder``
+        default:  ``~/.opencore`` (or legacy ``~/.hermes`` via env)
+        profile:  ``~/.opencore/profiles/coder``
         custom:   ``/opt/hermes-custom``
 
     Use this in **user-facing** print/log messages instead of hardcoding
-    ``~/.hermes``.  For code that needs a real ``Path``, use
-    :func:`get_hermes_home` instead.
+    ``~/.hermes`` / ``~/.opencore``.  For code that needs a real ``Path``,
+    use :func:`get_hermes_home` instead.
     """
     home = get_hermes_home()
     try:
@@ -179,7 +211,7 @@ def get_subprocess_home() -> str | None:
     Activation is directory-based: if the ``home/`` subdirectory doesn't
     exist, returns ``None`` and behavior is unchanged.
     """
-    hermes_home = os.getenv("HERMES_HOME")
+    hermes_home = os.getenv("OPENCORE_HOME") or os.getenv("HERMES_HOME")
     if not hermes_home:
         return None
     profile_home = os.path.join(hermes_home, "home")

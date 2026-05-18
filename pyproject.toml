@@ -3,12 +3,12 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hermes-agent"
+name = "opencore-cli"
 version = "0.14.0"
-description = "The self-improving AI agent — creates skills from experience, improves them during use, and runs anywhere"
+description = "OpenCore CLI — AI agent platform by Luminara Digital (fork of Hermes Agent, MIT). Blockchain, Web3, marketing, e-commerce, and multi-platform automation."
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "Nous Research" }]
+authors = [{ name = "Babatundji Williams-Fulwood", email = "info@luminara.digital" }]
 license = { text = "MIT" }
 dependencies = [
   # Core — every direct dep is exact-pinned to ==X.Y.Z (no ranges).
@@ -60,7 +60,16 @@ dependencies = [
   # (which is a silent killer on Windows — see CONTRIBUTING.md) and
   # `os.killpg` (which doesn't exist on Windows).
   "psutil==7.2.2",
+  # OpenCore CLI essentials — local/fast models + Web3 base (optional groups add the rest).
+  "groq==0.29.0",
+  "ollama==0.4.8",
+  "web3==7.12.0",
+  "eth-account==0.13.7",
 ]
+
+[project.urls]
+Homepage = "https://github.com/LuminaraDigital/OpenCore_CLI"
+Repository = "https://github.com/LuminaraDigital/OpenCore_CLI"
 
 [project.optional-dependencies]
 # Native Anthropic provider — only needed when provider=anthropic (not via
@@ -128,23 +137,23 @@ bedrock = ["boto3==1.42.89"]
 termux = [
   # Baseline Android / Termux path for reliable fresh installs.
   "python-telegram-bot[webhooks]==22.6",
-  "hermes-agent[cron]",
-  "hermes-agent[cli]",
-  "hermes-agent[pty]",
-  "hermes-agent[mcp]",
-  "hermes-agent[honcho]",
-  "hermes-agent[acp]",
+  "opencore-cli[cron]",
+  "opencore-cli[cli]",
+  "opencore-cli[pty]",
+  "opencore-cli[mcp]",
+  "opencore-cli[honcho]",
+  "opencore-cli[acp]",
 ]
 termux-all = [
   # Best-effort "install all" profile for Termux. Same policy as [all]:
   # only includes extras that aren't covered by `tools/lazy_deps.py`.
   # Backends like telegram/slack/dingtalk/feishu/honcho lazy-install at
   # first use, so they're no longer eager-installed here.
-  "hermes-agent[termux]",
-  "hermes-agent[google]",
-  "hermes-agent[homeassistant]",
-  "hermes-agent[sms]",
-  "hermes-agent[web]",
+  "opencore-cli[termux]",
+  "opencore-cli[google]",
+  "opencore-cli[homeassistant]",
+  "opencore-cli[sms]",
+  "opencore-cli[web]",
 ]
 dingtalk = ["dingtalk-stream==0.24.3", "alibabacloud-dingtalk==2.2.42", "qrcode==7.4.2"]
 feishu = ["lark-oapi==1.5.3", "qrcode==7.4.2"]
@@ -166,6 +175,82 @@ youtube = [
 ]
 # `hermes dashboard` (localhost SPA + API).  Not in core to keep the default install lean.
 web = ["fastapi==0.133.1", "uvicorn[standard]==0.41.0"]
+
+# ── OpenCore CLI capability groups (install only what you need) ───────────────
+#   pip install opencore-cli[blockchain]
+#   pip install opencore-cli[agency]      # preset: marketing + ecommerce + webdev
+#   pip install opencore-cli[web3-full]   # preset: blockchain + ton + telegram
+#   pip install opencore-cli[opencore-all] # all capability groups below
+blockchain = [
+  "web3==7.12.0",
+  "eth-account==0.13.7",
+  "solana==0.36.6",
+]
+ton = [
+  "tonsdk==1.0.15",
+  "pytoniq==0.1.40",
+  "pytoniq-core==0.1.40",
+]
+telegram = [
+  "python-telegram-bot[webhooks]==22.6",
+  "aiogram==3.20.0",
+  "pyTelegramBotAPI==4.26.0",
+]
+marketing = [
+  "google-ads==25.1.0",
+  "google-analytics-data==0.18.18",
+  "facebook-business==22.0.5",
+  "pytrends==4.9.2",
+]
+ecommerce = [
+  "ShopifyAPI==12.7.0",
+  "stripe==12.1.0",
+  "WooCommerce==3.0.0",
+]
+webdev = [
+  "fastapi==0.133.1",
+  "uvicorn[standard]==0.41.0",
+  "playwright==1.51.0",
+  "beautifulsoup4==4.13.4",
+]
+models-fast = [
+  "groq==0.29.0",
+  "ollama==0.4.8",
+]
+ai-agents = [
+  "langchain==0.3.25",
+  "langgraph==0.4.1",
+  "anthropic==0.86.0",
+  "mcp==1.26.0",
+]
+data = [
+  "pandas==2.2.3",
+  "numpy==2.2.5",
+  "psycopg2-binary==2.9.10",
+  "supabase==2.15.1",
+]
+agency = [
+  "opencore-cli[marketing]",
+  "opencore-cli[ecommerce]",
+  "opencore-cli[webdev]",
+]
+web3-full = [
+  "opencore-cli[blockchain]",
+  "opencore-cli[ton]",
+  "opencore-cli[telegram]",
+]
+opencore-all = [
+  "opencore-cli[blockchain]",
+  "opencore-cli[ton]",
+  "opencore-cli[telegram]",
+  "opencore-cli[marketing]",
+  "opencore-cli[ecommerce]",
+  "opencore-cli[webdev]",
+  "opencore-cli[models-fast]",
+  "opencore-cli[ai-agents]",
+  "opencore-cli[data]",
+]
+
 all = [
   # Policy (2026-05-12): `[all]` includes only extras that genuinely
   # CAN'T be lazy-installed via `tools/lazy_deps.py` — i.e. things every
@@ -188,21 +273,23 @@ all = [
   # [all], `uv sync --locked` on Windows tried to build it from sdist
   # and failed on `make`. Lazy-install routes that build to first use,
   # where the user is expected to have a toolchain available.
-  "hermes-agent[cron]",
-  "hermes-agent[cli]",
-  "hermes-agent[dev]",
-  "hermes-agent[pty]",
-  "hermes-agent[mcp]",
-  "hermes-agent[homeassistant]",
-  "hermes-agent[sms]",
-  "hermes-agent[acp]",
-  "hermes-agent[google]",
-  "hermes-agent[web]",
-  "hermes-agent[youtube]",
+  "opencore-cli[cron]",
+  "opencore-cli[cli]",
+  "opencore-cli[dev]",
+  "opencore-cli[pty]",
+  "opencore-cli[mcp]",
+  "opencore-cli[homeassistant]",
+  "opencore-cli[sms]",
+  "opencore-cli[acp]",
+  "opencore-cli[google]",
+  "opencore-cli[web]",
+  "opencore-cli[youtube]",
+  "opencore-cli[opencore-all]",
 ]
 
 [project.scripts]
 hermes = "hermes_cli.main:main"
+opencore = "hermes_cli.main:main"
 hermes-agent = "run_agent:main"
 hermes-acp = "acp_adapter.entry:main"
 

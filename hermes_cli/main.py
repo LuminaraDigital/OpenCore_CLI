@@ -107,6 +107,35 @@ PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(PROJECT_ROOT))
 
 
+def _invoked_as_opencore() -> bool:
+    """True when the process was started via the ``opencore`` console script."""
+    try:
+        name = Path(sys.argv[0]).name.lower()
+    except Exception:
+        return False
+    if name.endswith(".exe"):
+        name = name[:-4]
+    return name == "opencore"
+
+
+def _apply_opencore_invocation_branding() -> None:
+    """Force OpenCore skin/branding when launched as ``opencore`` (not ``hermes``).
+
+    The interactive welcome banner (caduceus panel, agent name, colors) comes
+    from the active skin — ``opencore`` sets agent_name/tagline/welcome.  Config
+    ``display.skin: opencore`` does the same for ``hermes`` when that is the default.
+    """
+    if not _invoked_as_opencore():
+        return
+    os.environ["HERMES_OPENCORE_CLI"] = "1"
+    try:
+        from hermes_cli.skin_engine import set_active_skin
+
+        set_active_skin("opencore")
+    except Exception:
+        pass
+
+
 # ---------------------------------------------------------------------------
 # Profile override — MUST happen before any hermes module import.
 #
@@ -153,7 +182,7 @@ def _apply_profile_override() -> None:
     # still read active_profile — the user may have switched profiles via
     # `hermes profile use` and the gateway should honour that choice.
     # See issue #22502.
-    hermes_home_env = os.environ.get("HERMES_HOME", "")
+    hermes_home_env = os.environ.get("OPENCORE_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()
     if profile_name is None and hermes_home_env:
         if Path(hermes_home_env).parent.name == "profiles":
             return
@@ -989,7 +1018,9 @@ def _ensure_tui_node() -> None:
     if not helper.is_file():
         return
 
-    hermes_home = os.environ.get("HERMES_HOME") or str(Path.home() / ".hermes")
+    from hermes_constants import get_hermes_home
+
+    hermes_home = str(get_hermes_home())
     try:
         # Helper writes logs to stderr; we ask bash to print `command -v node`
         # on stdout once ensure_node succeeds. Subshell PATH edits don't leak
@@ -1455,7 +1486,8 @@ def cmd_chat(args):
             accept_hooks=getattr(args, "accept_hooks", False),
         )
 
-    # Import and run the CLI
+    # Import and run the CLI (opencore entry point re-applies skin after cli's config load)
+    _apply_opencore_invocation_branding()
     from cli import main as cli_main
 
     # Build kwargs from args
@@ -9019,7 +9051,9 @@ def cmd_profile(args):
         try:
             set_active_profile(name)
             if name == "default":
-                print(f"Switched to: default (~/.hermes)")
+                from hermes_constants import display_hermes_home
+
+                print(f"Switched to: default ({display_hermes_home()})")
             else:
                 print(f"Switched to: {name}")
         except (ValueError, FileNotFoundError) as e:
@@ -9828,6 +9862,8 @@ def _plugin_cli_discovery_needed() -> bool:
 
 def main():
     """Main entry point for hermes CLI."""
+    _apply_opencore_invocation_branding()
+
     # Force UTF-8 stdio on Windows before anything prints.  No-op elsewhere.
     try:
         from hermes_cli.stdio import configure_windows_stdio
