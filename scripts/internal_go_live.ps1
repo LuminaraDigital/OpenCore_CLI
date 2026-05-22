@@ -39,7 +39,7 @@ if (-not $SkipOllama) {
     if (-not (Test-Path $ollama)) {
         powershell -ExecutionPolicy Bypass -File scripts\package_ollama_sidecar.ps1
     }
-    if (Test-Path $ollama) { Ok "OllamaSetup.exe" } else { Warn "Ollama download failed — retry when online" }
+    if (Test-Path $ollama) { Ok "OllamaSetup.exe" } else { Warn "Ollama download failed - retry when online" }
 }
 
 Step 4 "Desktop pre-release"
@@ -49,7 +49,7 @@ if (-not $SkipTests) {
     Step 5 'Python tests - CI-parity subset; full suite: scripts\run_tests.ps1 -q'
     $venvPy = Join-Path $Root ".venv\Scripts\python.exe"
     if (-not (Test-Path $venvPy)) {
-        Warn "No .venv — run: uv venv .venv --python 3.11 && uv pip install -e `".[dev]`""
+        Warn 'No .venv - run: uv venv .venv --python 3.11; uv pip install -e ".[dev]"'
     } else {
         & $venvPy -m pytest tests/test_luminara_cms.py tests/test_desktop_diagnostics_redaction.py tests/test_employees.py tests/test_ghost_gate_posts.py -q -o "addopts="
         Ok "core internal tests"
