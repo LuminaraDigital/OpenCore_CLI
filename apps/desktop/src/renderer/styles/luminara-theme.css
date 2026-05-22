@@ -1,0 +1,183 @@
+/**
+ * Luminara design tokens — mission control UI
+ */
+:root {
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #161616;
+  --bg-card: #1a1a1a;
+  --bg-hover: #222222;
+  --border: #2a2a2a;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: #8a6e2e;
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-muted: #666666;
+  --success: #4caf7c;
+  --warning: #e8a030;
+  --danger: #e85454;
+  --font-heading: "Barlow Condensed", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 64px;
+  --right-panel-width: 320px;
+  --chat-panel-width: 400px;
+  --radius: 12px;
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.luminara-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.luminara-card:hover {
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+}
+
+.luminara-divider-gold {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-dim) 20%,
+    var(--gold) 50%,
+    var(--gold-dim) 80%,
+    transparent
+  );
+  border: none;
+  margin: 1.25rem 0;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: var(--bg-primary);
+  border: none;
+  font-weight: 600;
+  font-family: var(--font-body);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.btn-gold:hover {
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold-dim);
+  color: var(--text-primary);
+}
+
+.badge-gold {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  color: var(--gold-light);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+.effort-quick {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 50%, var(--border));
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.effort-moderate {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+}
+
+.effort-project {
+  color: var(--text-secondary);
+  border-color: var(--border);
+  background: var(--bg-hover);
+}
+
+.report-md h1,
+.report-md h2,
+.report-md h3 {
+  font-family: var(--font-heading);
+  color: var(--gold);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.report-md p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.report-md .anomaly-callout {
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin: 1rem 0;
+  background: color-mix(in srgb, var(--gold) 8%, var(--bg-card));
+}
+
+.report-md .quick-wins {
+  border-left: 3px solid var(--success);
+  padding-left: 1rem;
+  margin: 1rem 0;
+}
+
+.report-md ol.action-list li {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  background: var(--bg-hover);
+  border-radius: 8px;
+  list-style: none;
+}
+
+.sidebar-shell {
+  width: var(--sidebar-width);
+}
+
+.sidebar-shell--collapsed {
+  width: var(--sidebar-width-collapsed);
+}
+
+html[data-sidebar-collapsed="1"] {
+  --sidebar-width: var(--sidebar-width-collapsed);
+}

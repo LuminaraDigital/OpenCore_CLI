@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "luminara-desktop-backend"
+version = "1.0.0"
+description = "Luminara Desktop local control-plane API"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0,<1",
+  "uvicorn[standard]>=0.32.0,<1",
+  "sqlalchemy>=2.0.36,<3",
+  "apscheduler>=3.10.4,<4",
+  "httpx>=0.28.1,<1",
+  "pydantic>=2.10.0,<3",
+  "python-multipart>=0.0.18,<1",
+  "bcrypt>=4.2.0,<5",
+  "PyJWT>=2.8.0,<3",
+  "cryptography>=42.0.0,<47",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<10", "pytest-asyncio>=0.24,<1", "httpx>=0.28.1,<1"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]

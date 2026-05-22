@@ -1021,7 +1021,7 @@ def _scan_assembled_cron_prompt(assembled: str, job: dict) -> str:
     return assembled
 
 
-def run_job(job: dict) -> tuple[bool, str, str, Optional[str]]:
+def _run_job_impl(job: dict) -> tuple[bool, str, str, Optional[str]]:
     """
     Execute a single cron job.
     
@@ -1664,6 +1664,33 @@ def run_job(job: dict) -> tuple[bool, str, str, Optional[str]]:
             cleanup_stale_async_clients()
         except Exception as e:
             logger.debug("Job '%s': failed to reap stale auxiliary clients: %s", job_id, e)
+
+
+def run_job(job: dict) -> tuple[bool, str, str, Optional[str]]:
+    """Execute a cron job and record it in the OpenCore Task Brain."""
+    from agent.task_brain import get_task_brain
+
+    brain = get_task_brain()
+    name = str(job.get("name") or job.get("prompt") or job.get("id") or "cron job")
+    task_id = brain.register_task("cron", name)
+    brain.start_task(task_id)
+    try:
+        ok, doc, response, err = _run_job_impl(job)
+        if ok:
+            preview = ""
+            if response and response != SILENT_MARKER:
+                preview = str(response)[:2000]
+            brain.complete_task(
+                task_id,
+                result={"output_preview": preview},
+                cost_usd=0.0,
+            )
+        else:
+            brain.fail_task(task_id, err or "cron job failed")
+        return ok, doc, response, err
+    except Exception as exc:
+        brain.fail_task(task_id, str(exc))
+        raise
 
 
 def tick(verbose: bool = True, adapters=None, loop=None) -> int:

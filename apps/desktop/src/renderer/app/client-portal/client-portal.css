@@ -1,0 +1,179 @@
+/* Client portal — warmer, outcome-focused tone */
+.client-portal-root {
+  --cp-bg: #100f0e;
+  --cp-bg-secondary: #1a1816;
+  --cp-bg-card: #221f1c;
+  --cp-gold: #d4ad5a;
+  --cp-gold-soft: #e8c97a;
+  --cp-warm-accent: #c4783a;
+  --cp-text: #f5f0e8;
+  --cp-text-muted: #9a9188;
+  --cp-border: #332e28;
+  --cp-success: #5cb88a;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 0%, rgba(212, 173, 90, 0.08), transparent 50%),
+    var(--cp-bg);
+  color: var(--cp-text);
+}
+
+.client-portal-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.client-portal-topnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--cp-border);
+  background: var(--cp-bg-secondary);
+}
+
+.client-portal-sidebar {
+  width: 220px;
+  border-right: 1px solid var(--cp-border);
+  background: var(--cp-bg-secondary);
+  padding: 1rem 0.75rem;
+  flex-shrink: 0;
+}
+
+.client-portal-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.client-portal-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem 2rem;
+}
+
+.client-portal-nav-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cp-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.client-portal-nav-btn:hover {
+  background: rgba(212, 173, 90, 0.08);
+  color: var(--cp-text);
+}
+
+.client-portal-nav-btn--active {
+  background: rgba(212, 173, 90, 0.15);
+  color: var(--cp-gold-soft);
+}
+
+.client-portal-luma-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(212, 173, 90, 0.15);
+  border: 1px solid rgba(212, 173, 90, 0.35);
+  color: var(--cp-gold-soft);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.client-portal-metric {
+  background: var(--cp-bg-card);
+  border: 1px solid var(--cp-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.client-portal-metric-value {
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--cp-gold-soft);
+}
+
+.client-portal-metric-label {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--cp-text-muted);
+}
+
+.client-portal-btn-gold {
+  padding: 0.65rem 1.25rem;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cp-gold), var(--cp-warm-accent));
+  color: #1a1208;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.client-portal-btn-gold:hover {
+  filter: brightness(1.05);
+}
+
+.client-portal-btn-ghost {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--cp-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cp-text);
+  cursor: pointer;
+}
+
+.client-portal-team-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cp-success);
+}
+
+.client-portal-team-dot--idle {
+  background: var(--cp-text-muted);
+}
+
+.client-portal-booking-banner {
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(92, 184, 138, 0.2), rgba(212, 173, 90, 0.15));
+  border: 1px solid rgba(92, 184, 138, 0.4);
+  margin-bottom: 1rem;
+}
+
+.client-portal-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.client-portal-tab {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--cp-border);
+  background: var(--cp-bg-card);
+  color: var(--cp-text-muted);
+  cursor: pointer;
+}
+
+.client-portal-tab--active {
+  border-color: var(--cp-gold);
+  color: var(--cp-gold-soft);
+}
+
+.client-portal-luma-arc {
+  width: 160px;
+  height: 160px;
+}

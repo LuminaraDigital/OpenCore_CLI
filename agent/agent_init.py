@@ -950,7 +950,30 @@ def init_agent(
                 agent._memory_store.load_from_disk()
         except Exception:
             pass  # Memory is optional -- don't break agent init
-    
+
+    agent._vector_memory = None
+    if not skip_memory:
+        try:
+            from agent.memory_enhanced import get_vector_memory
+
+            agent._vector_memory = get_vector_memory()
+        except Exception:
+            pass
+
+    if not skip_memory:
+        try:
+            from agent.memory_layout import ensure_multi_agent_memory_dirs
+
+            ensure_multi_agent_memory_dirs()
+        except Exception as exc:
+            _ra().logger.debug("Multi-agent memory layout skipped: %s", exc)
+
+        try:
+            from agent.memory_compressor import ensure_weekly_memory_compression_job
+
+            ensure_weekly_memory_compression_job()
+        except Exception as exc:
+            _ra().logger.debug("Weekly memory compression cron skipped: %s", exc)
 
 
     # Memory provider plugin (external — one at a time, alongside built-in)
@@ -1314,7 +1337,7 @@ def init_agent(
         raise ValueError(
             f"Model {agent.model} has a context window of {_ctx:,} tokens, "
             f"which is below the minimum {MINIMUM_CONTEXT_LENGTH:,} required "
-            f"by Hermes Agent.  Choose a model with at least "
+            f"by Luminara Agent.  Choose a model with at least "
             f"{MINIMUM_CONTEXT_LENGTH // 1000}K context, or set "
             f"model.context_length in config.yaml to override."
         )

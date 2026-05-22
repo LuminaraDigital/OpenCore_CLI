@@ -1,0 +1,55 @@
+.exchange-dashboard {
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.exchange-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.exchange-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.peer-comparison-section .peer-bar-track {
+  position: relative;
+  height: 10px;
+  background: var(--cp-border, var(--border));
+  border-radius: 6px;
+  margin-top: 0.5rem;
+}
+
+.peer-bar-median {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 14px;
+  background: #fff;
+  border: 1px dashed rgba(255, 255, 255, 0.6);
+  transform: translateX(-50%);
+}
+
+.peer-bar-client {
+  height: 100%;
+  border-radius: 6px;
+  max-width: 100%;
+}
+
+.peer-bar-client--above {
+  background: linear-gradient(90deg, var(--cp-gold, var(--gold)), var(--gold-light));
+}
+
+.peer-bar-client--below {
+  background: var(--warning);
+  opacity: 0.85;
+}
+
+.peer-metric-bar {
+  margin-bottom: 1.25rem;
+}

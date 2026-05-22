@@ -1,6 +1,6 @@
-"""OpenClaw-style HEARTBEAT.md — declarative autonomous tasks for OpenCore CLI.
+"""OpenClaw-style HEARTBEAT.md — declarative autonomous tasks for Luminara Agent.
 
-``~/.opencore/HEARTBEAT.md`` (profile-aware via ``get_hermes_home()``) lists
+``~/.luminara/HEARTBEAT.md`` (profile-aware via ``get_hermes_home()``) lists
 scheduled tasks. The gateway syncs enabled entries into the cron job store on
 startup and periodically while the cron ticker runs.
 """
@@ -34,9 +34,11 @@ _WEEKDAYS = {
 }
 
 _FIELD_RE = re.compile(
-    r"^-\s*(Schedule|Description|Notify|Enabled)\s*:\s*(.*)$",
+    r"^(?:-\s*)?(Schedule|Description|Notify|Enabled|Skills)\s*:\s*(.*)$",
     re.IGNORECASE,
 )
+_GHOST_CRON_SKILLS = ["ghost-publisher", "seo-aeo-geo", "luminara-agency"]
+_GHOST_CRON_TOOLSETS = ["skills", "web", "search", "file", "memory", "terminal"]
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
@@ -50,6 +52,7 @@ class HeartbeatTask:
     notify: Optional[str] = None
     enabled: bool = True
     slug: str = ""
+    skills: Optional[List[str]] = None
 
     def __post_init__(self) -> None:
         if not self.slug:
@@ -123,6 +126,18 @@ def normalize_heartbeat_schedule(raw: str) -> str:
     if every_minutes:
         return f"every {every_minutes.group(1)}m"
 
+    first_dom = re.match(
+        r"^first\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s+of\s+"
+        r"(?:the\s+)?month\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*$",
+        low,
+    )
+    if first_dom:
+        dow = _WEEKDAYS[first_dom.group(1)]
+        hour, minute = _parse_time_parts(
+            first_dom.group(2), first_dom.group(3), first_dom.group(4)
+        )
+        return f"{minute} {hour} 1-7 * {dow}"
+
     # Pass through: cron expr, ``every 2h``, ISO timestamps, etc.
     return text
 
@@ -167,6 +182,10 @@ def parse_heartbeat_markdown(content: str) -> List[HeartbeatTask]:
         notify_raw = fields.get("notify", "").strip()
         notify = notify_raw or None
         enabled = _parse_bool(fields.get("enabled", "true"))
+        skills_raw = fields.get("skills", "").strip()
+        skills_list: Optional[List[str]] = None
+        if skills_raw:
+            skills_list = [s.strip() for s in re.split(r"[,;]", skills_raw) if s.strip()]
 
         tasks.append(
             HeartbeatTask(
@@ -175,6 +194,7 @@ def parse_heartbeat_markdown(content: str) -> List[HeartbeatTask]:
                 description=description,
                 notify=notify,
                 enabled=enabled,
+                skills=skills_list,
             )
         )
     return tasks
@@ -239,7 +259,7 @@ def offer_heartbeat_setup() -> bool:
     print()
     print_header("Automated Daily Tasks (HEARTBEAT.md)")
     print_info(
-        "OpenCore can proactively run tasks on a schedule without you asking."
+        "Luminara can proactively run tasks on a schedule without you asking."
     )
     print_info(
         "Examples: daily marketing reports, price alerts, SEO checks, GitHub summaries."
@@ -274,6 +294,36 @@ def offer_heartbeat_setup() -> bool:
             "Run after enabling tasks: gateway restart or `hermes cron tick`."
         )
     return True
+
+
+def is_ghost_content_task(task: HeartbeatTask) -> bool:
+    slug = (task.slug or "").lower()
+    name = (task.name or "").lower()
+    return slug.startswith("ghost-") or "ghost cms" in name or "ghost publish" in name
+
+
+def build_heartbeat_prompt(task: HeartbeatTask) -> str:
+    """Assemble cron agent prompt with Ghost CMS and delivery hints."""
+    prompt = task.description.strip()
+    if is_ghost_content_task(task):
+        prompt = (
+            "Scheduled Ghost CMS content task for Luminara Digital.\n\n"
+            "Required:\n"
+            "- Load skills `ghost-publisher` and `seo-aeo-geo` (plus any task Skills).\n"
+            "- Use `ghost_publish` to draft or publish (native CMS default — "
+            "LUMINARA_CMS_MODE=native or leave GHOST_URL unset; external Ghost optional).\n"
+            "- For long SEO articles delegate to `seo-specialist` via `delegate_task`, then publish.\n"
+            "- Set meta_title, meta_description, tags, and visibility on every post.\n"
+            "- Read MEMORY.md for case-study source material when relevant.\n"
+            "- Confirm success with post URL from `ghost_publish`; do not claim publish without tool proof.\n\n"
+            f"Task:\n{prompt}"
+        )
+    if task.notify:
+        prompt += (
+            f"\n\nDeliver a short summary via {task.notify} using the send_message tool "
+            "when appropriate."
+        )
+    return prompt
 
 
 def _heartbeat_job_index(jobs: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
@@ -316,12 +366,12 @@ def sync_heartbeat_cron_jobs(path: Optional[Path] = None) -> Dict[str, int]:
             continue
 
         deliver = (task.notify or "local").strip().lower()
-        prompt = task.description.strip()
-        if task.notify:
-            prompt += (
-                f"\n\nDeliver the result via {task.notify} using the send_message tool "
-                f"when appropriate."
-            )
+        prompt = build_heartbeat_prompt(task)
+        skills = list(task.skills or [])
+        if is_ghost_content_task(task):
+            for s in _GHOST_CRON_SKILLS:
+                if s not in skills:
+                    skills.append(s)
 
         job = existing.get(task.slug)
         if job:
@@ -335,6 +385,10 @@ def sync_heartbeat_cron_jobs(path: Optional[Path] = None) -> Dict[str, int]:
                 "state": "scheduled",
                 "source": "heartbeat",
                 "heartbeat_slug": task.slug,
+                "skills": skills or None,
+                "enabled_toolsets": _GHOST_CRON_TOOLSETS
+                if is_ghost_content_task(task)
+                else job.get("enabled_toolsets"),
             }
             if job.get("paused_at") and job.get("state") == "paused":
                 updates.pop("state", None)
@@ -355,6 +409,10 @@ def sync_heartbeat_cron_jobs(path: Optional[Path] = None) -> Dict[str, int]:
                 schedule=cron_schedule,
                 name=task.name[:80],
                 deliver=deliver,
+                skills=skills or None,
+                enabled_toolsets=_GHOST_CRON_TOOLSETS
+                if is_ghost_content_task(task)
+                else None,
             )
             update_job(
                 created["id"],

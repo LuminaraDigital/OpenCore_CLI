@@ -1,0 +1,31 @@
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://{{DOMAIN}}/{{PAGE_SLUG}}#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "{{QUESTION_1}}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "{{ANSWER_1_40_TO_60_WORDS}}"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "{{QUESTION_2}}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "{{ANSWER_2_40_TO_60_WORDS}}"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "{{QUESTION_3}}",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "{{ANSWER_3_40_TO_60_WORDS}}"
+      }
+    }
+  ]
+}

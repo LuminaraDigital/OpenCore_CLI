@@ -1,0 +1,19 @@
+{
+  "cpu": [
+    "x64"
+  ],
+  "description": "ghost CLI binary for win32-x64",
+  "files": [
+    "bin"
+  ],
+  "license": "Apache-2.0",
+  "name": "@ghost.build/cli-win32-x64",
+  "os": [
+    "win32"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timescale/ghost.git"
+  },
+  "version": "0.14.1"
+}

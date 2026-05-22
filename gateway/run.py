@@ -16718,6 +16718,22 @@ def _start_cron_ticker(stop_event: threading.Event, adapters=None, loop=None, in
     CURATOR_EVERY = 60       # ticks — poll hourly (inner gate handles the real cadence)
 
     logger.info("Cron ticker started (interval=%ds)", interval)
+    HEARTBEAT_SYNC_EVERY = 15  # ~15 minutes at default 60s cron interval
+
+    try:
+        from agent.heartbeat import sync_heartbeat_cron_jobs
+
+        _hb_stats = sync_heartbeat_cron_jobs()
+        if _hb_stats.get("created") or _hb_stats.get("updated"):
+            logger.info(
+                "HEARTBEAT.md sync at ticker start: created=%s updated=%s removed=%s",
+                _hb_stats.get("created", 0),
+                _hb_stats.get("updated", 0),
+                _hb_stats.get("removed", 0),
+            )
+    except Exception as e:
+        logger.debug("HEARTBEAT.md sync at ticker start failed: %s", e)
+
     tick_count = 0
     while not stop_event.is_set():
         try:
@@ -16784,6 +16800,21 @@ def _start_cron_ticker(stop_event: threading.Event, adapters=None, loop=None, in
                 )
             except Exception as e:
                 logger.debug("Curator tick error: %s", e)
+
+        if tick_count % HEARTBEAT_SYNC_EVERY == 0:
+            try:
+                from agent.heartbeat import sync_heartbeat_cron_jobs
+
+                _hb_stats = sync_heartbeat_cron_jobs()
+                if _hb_stats.get("created") or _hb_stats.get("updated") or _hb_stats.get("removed"):
+                    logger.info(
+                        "HEARTBEAT.md sync: created=%s updated=%s removed=%s",
+                        _hb_stats.get("created", 0),
+                        _hb_stats.get("updated", 0),
+                        _hb_stats.get("removed", 0),
+                    )
+            except Exception as e:
+                logger.debug("HEARTBEAT.md periodic sync failed: %s", e)
 
         stop_event.wait(timeout=interval)
     logger.info("Cron ticker stopped")

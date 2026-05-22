@@ -339,3 +339,61 @@ def log_scan_result(result: ScanResult, *, context: str = "install") -> None:
         )
     else:
         logger.debug("Skill scan [%s] %s: ALLOW", context, result.skill_name)
+
+
+def audit_skills_tree(root: Path) -> int:
+    """Scan every SKILL.md under *root*. Return count of BLOCK results."""
+    root = Path(root)
+    if not root.is_dir():
+        raise SystemExit(f"Not a directory: {root}")
+
+    skill_dirs: List[Path] = []
+    if (root / "SKILL.md").is_file():
+        skill_dirs.append(root)
+    else:
+        skill_dirs = sorted({p.parent for p in root.rglob("SKILL.md")})
+
+    if not skill_dirs:
+        print(f"No SKILL.md files under {root}")
+        return 0
+
+    blocked = warned = clean = 0
+    print(f"Auditing {len(skill_dirs)} skill(s) under {root}...\n")
+    for skill_dir in skill_dirs:
+        result = scan_skill_directory(skill_dir)
+        print(format_report(result))
+        print()
+        if result.recommendation == "BLOCK":
+            blocked += 1
+        elif result.recommendation == "WARN":
+            warned += 1
+        else:
+            clean += 1
+
+    print(f"Summary: {clean} allow, {warned} warn, {blocked} block (of {len(skill_dirs)} scanned)")
+    return blocked
+
+
+def main() -> None:
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(
+        description="OpenCore SKILL.md security scanner",
+    )
+    parser.add_argument(
+        "--audit",
+        metavar="DIR",
+        type=Path,
+        help="Audit all skills under DIR (fails on CRITICAL / BLOCK)",
+    )
+    args = parser.parse_args()
+    if not args.audit:
+        parser.error("specify --audit DIR")
+    blocked = audit_skills_tree(args.audit)
+    if blocked:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

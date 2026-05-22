@@ -1,0 +1,34 @@
+{% comment %}
+  Render product metafields (namespace: custom)
+  Define in Admin: custom.specs (list.single_line_text_field) or rich text
+  Usage: {% render 'metafield-product-specs', product: product %}
+{% endcomment %}
+
+{%- assign specs = product.metafields.custom.specs -%}
+{%- assign care = product.metafields.custom.care_instructions -%}
+
+{%- if specs != blank or care != blank -%}
+  <div class="product-metafields">
+    {%- if specs != blank -%}
+      <div class="product-metafields__specs">
+        <h3>{{ 'products.product.specifications' | t | default: 'Specifications' }}</h3>
+        {%- if specs.type == 'list.single_line_text_field' -%}
+          <ul>
+            {%- for line in specs.value -%}
+              <li>{{ line | escape }}</li>
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <div class="rte">{{ specs | metafield_tag }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if care != blank -%}
+      <div class="product-metafields__care">
+        <h3>{{ 'products.product.care' | t | default: 'Care' }}</h3>
+        <div class="rte">{{ care | metafield_tag }}</div>
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

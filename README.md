@@ -1,20 +1,25 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Hermes Agent" width="100%">
+  <img src="assets/banner.png" alt="Luminara Agent" width="100%">
 </p>
 
-# Hermes Agent ☤
+# Luminara Agent ✨
 
 <p align="center">
   <a href="https://hermes-agent.nousresearch.com/docs/"><img src="https://img.shields.io/badge/Docs-hermes--agent.nousresearch.com-FFD700?style=for-the-badge" alt="Documentation"></a>
-  <a href="https://discord.gg/NousResearch"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
-  <a href="https://nousresearch.com"><img src="https://img.shields.io/badge/Built%20by-Nous%20Research-blueviolet?style=for-the-badge" alt="Built by Nous Research"></a>
+  <a href="https://github.com/LuminaraDigital"><img src="https://img.shields.io/badge/GitHub-Luminara%20Digital-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+  <a href="https://github.com/LuminaraDigital/OpenCore_CLI/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://luminaradigital.io"><img src="https://img.shields.io/badge/Built%20by-Luminara%20Digital-blueviolet?style=for-the-badge" alt="Built by Luminara Digital"></a>
   <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/Lang-中文-red?style=for-the-badge" alt="中文"></a>
 </p>
 
-**The self-improving AI agent built by [Nous Research](https://nousresearch.com).** It's the only agent with a built-in learning loop — it creates skills from experience, improves them during use, nudges itself to persist knowledge, searches its own past conversations, and builds a deepening model of who you are across sessions. Run it on a $5 VPS, a GPU cluster, or serverless infrastructure that costs nearly nothing when idle. It's not tied to your laptop — talk to it from Telegram while it works on a cloud VM.
+**AI for agency growth — built by [Luminara Digital](https://luminaradigital.io).**
 
-Use any model you want — [Nous Portal](https://portal.nousresearch.com), [OpenRouter](https://openrouter.ai) (200+ models), [NovitaAI](https://novita.ai) (AI-native cloud for Model API, Agent Sandbox, and GPU Cloud), [NVIDIA NIM](https://build.nvidia.com) (Nemotron), [Xiaomi MiMo](https://platform.xiaomimimo.com), [z.ai/GLM](https://z.ai), [Kimi/Moonshot](https://platform.moonshot.ai), [MiniMax](https://www.minimax.io), [Hugging Face](https://huggingface.co), OpenAI, or your own endpoint. Switch with `hermes model` — no code changes, no lock-in.
+- ICP-aware outreach, personalised email, follow-up, and booking in one agent  
+- Product overview: [LUMINARA.md](LUMINARA.md) · Technical stack: [OPENCORE.md](OPENCORE.md) · Upstream credit: [NOTICE](NOTICE) · Pre-launch gates: [docs/ENGINEERING_BEFORE_CUSTOMERS.md](docs/ENGINEERING_BEFORE_CUSTOMERS.md)  
+- Self-improving skills, persistent memory, session search, and cross-session user modeling  
+- Run on a VPS, GPU host, or serverless backend — control it from Telegram, Discord, Slack, or the desktop app  
+
+**Models:** [OpenRouter](https://openrouter.ai), Groq, Anthropic, OpenAI, Gemini, Ollama (local), and more. Switch with `luminara model` — no lock-in.
 
 <table>
 <tr><td><b>A real terminal interface</b></td><td>Full TUI with multiline editing, slash-command autocomplete, conversation history, interrupt-and-redirect, and streaming tool output.</td></tr>
@@ -30,7 +35,22 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), [Open
 
 ## Quick Install
 
-### Linux, macOS, WSL2, Termux
+### Linux, macOS, WSL2, Termux (recommended)
+
+Interactive setup — pick capability groups from a menu (marketing, Web3, Shopify, and more):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LuminaraDigital/OpenCore_CLI/main/setup.sh | bash
+```
+
+Core only, or install a preset non-interactively:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LuminaraDigital/OpenCore_CLI/main/setup.sh | bash -s -- --core-only
+curl -fsSL https://raw.githubusercontent.com/LuminaraDigital/OpenCore_CLI/main/setup.sh | bash -s -- --extras agency
+```
+
+Upstream Hermes installer (full platform stack, no OpenCore menu):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
@@ -38,9 +58,15 @@ curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scri
 
 ### Windows (native, PowerShell) — Early Beta
 
-> **Heads up:** Native Windows support is **early beta**. It installs and runs, but hasn't been road-tested as broadly as our Linux/macOS/WSL2 paths. Please [file issues](https://github.com/NousResearch/hermes-agent/issues) when you hit rough edges. For the most battle-tested Windows setup today, run the Linux/macOS one-liner above inside **WSL2**.
+> **Heads up:** Native Windows support is **early beta**. Please [file issues](https://github.com/LuminaraDigital/OpenCore_CLI/issues) when you hit rough edges. For the most battle-tested Windows setup, use **WSL2** with the Linux one-liner above.
 
-Run this in PowerShell:
+OpenCore interactive setup:
+
+```powershell
+irm https://raw.githubusercontent.com/LuminaraDigital/OpenCore_CLI/main/setup.ps1 | iex
+```
+
+Upstream Hermes installer:
 
 ```powershell
 irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1 | iex
@@ -77,7 +103,7 @@ hermes update       # Update to the latest version
 hermes doctor       # Diagnose any issues
 ```
 
-📖 **[Full documentation →](https://hermes-agent.nousresearch.com/docs/)**
+📖 **[Full documentation →](https://hermes-agent.nousresearch.com/docs/)** · **[OpenCore CLI capabilities & install groups →](OPENCORE.md)**
 
 ## CLI vs Messaging Quick Reference
 
@@ -159,8 +185,8 @@ We welcome contributions! See the [Contributing Guide](https://hermes-agent.nous
 Quick start for contributors — clone and go with `setup-hermes.sh`:
 
 ```bash
-git clone https://github.com/NousResearch/hermes-agent.git
-cd hermes-agent
+git clone https://github.com/LuminaraDigital/OpenCore_CLI.git
+cd OpenCore_CLI
 ./setup-hermes.sh     # installs uv, creates venv, installs .[all], symlinks ~/.local/bin/hermes
 ./hermes              # auto-detects the venv, no need to `source` first
 ```
@@ -179,9 +205,9 @@ scripts/run_tests.sh
 
 ## Community
 
-- 💬 [Discord](https://discord.gg/NousResearch)
+- 💼 [Luminara Digital on GitHub](https://github.com/LuminaraDigital)
 - 📚 [Skills Hub](https://agentskills.io)
-- 🐛 [Issues](https://github.com/NousResearch/hermes-agent/issues)
+- 🐛 [Issues](https://github.com/LuminaraDigital/OpenCore_CLI/issues)
 - 🔌 [computer-use-linux](https://github.com/avifenesh/computer-use-linux) — Linux desktop-control MCP server for Hermes and other MCP hosts, with AT-SPI accessibility trees, Wayland/X11 input, screenshots, and compositor window targeting.
 - 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Hermes Agent and OpenClaw on the same WeChat account.
 
@@ -191,4 +217,4 @@ scripts/run_tests.sh
 
 MIT — see [LICENSE](LICENSE).
 
-Built by [Nous Research](https://nousresearch.com).
+Built by [Luminara Digital](https://luminaradigital.io).

@@ -1,5 +1,5 @@
 """
-Interactive setup wizard for Hermes Agent.
+Interactive setup wizard for Luminara Agent.
 
 Modular wizard with independently-runnable sections:
   1. Model & Provider — choose your AI provider and model
@@ -1199,8 +1199,10 @@ def _setup_tts_provider(config: dict):
         selected = "openai"
         print_info("OpenAI TTS will use the managed Nous gateway and bill to your subscription.")
         if get_env_value("VOICE_TOOLS_OPENAI_KEY") or get_env_value("OPENAI_API_KEY"):
+            from hermes_constants import display_hermes_home as _dhh
+
             print_warning(
-                "Direct OpenAI credentials are still configured and may take precedence until removed from ~/.hermes/.env."
+                f"Direct OpenAI credentials are still configured and may take precedence until removed from {_dhh()}/.env."
             )
 
     if selected == "neutts":
@@ -3232,7 +3234,7 @@ def run_setup_wizard(args):
     )
     print(
         color(
-            "│             ⚕ Hermes Agent Setup Wizard                │", Colors.MAGENTA
+            "│           ✨ Luminara Digital Setup Wizard               │", Colors.MAGENTA
         )
     )
     print(
@@ -3243,7 +3245,7 @@ def run_setup_wizard(args):
     )
     print(
         color(
-            "│  Let's configure your Hermes Agent installation.       │", Colors.MAGENTA
+            "│  Let's configure your Luminara Agent installation.       │", Colors.MAGENTA
         )
     )
     print(
@@ -3347,6 +3349,12 @@ def run_setup_wizard(args):
         print_info("If setup changed a value you customized, restore it with:")
         print_info(f"  cp {_backup_path} {config_path}")
     _print_setup_summary(config, hermes_home)
+    try:
+        from agent.heartbeat import offer_heartbeat_setup
+
+        offer_heartbeat_setup()
+    except Exception as exc:
+        logger.debug("HEARTBEAT setup step skipped: %s", exc)
 
 
 def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool):
@@ -3390,6 +3398,12 @@ def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool):
     print()
 
     _print_setup_summary(config, hermes_home)
+    try:
+        from agent.heartbeat import offer_heartbeat_setup
+
+        offer_heartbeat_setup()
+    except Exception as exc:
+        logger.debug("HEARTBEAT setup step skipped: %s", exc)
 
 
 def _run_quick_setup(config: dict, hermes_home):

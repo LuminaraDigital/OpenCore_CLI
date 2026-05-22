@@ -1,0 +1,52 @@
+{% comment %}
+  Product card snippet
+  Usage: {% render 'snippet-product-card', product: product, show_vendor: true %}
+{% endcomment %}
+
+{%- liquid
+  assign card_product = product
+  assign show_vendor = show_vendor | default: false
+  assign lazy_load = lazy_load | default: true
+-%}
+
+<article class="product-card" data-product-id="{{ card_product.id }}">
+  <a href="{{ card_product.url }}" class="product-card__link">
+    <div class="product-card__media">
+      {%- if card_product.featured_image -%}
+        {{
+          card_product.featured_image
+          | image_url: width: 600
+          | image_tag:
+            loading: lazy_load,
+            widths: '200,400,600',
+            sizes: '(min-width: 990px) 25vw, 50vw',
+            alt: card_product.featured_image.alt
+          | escape
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+      {%- endif -%}
+    </div>
+
+    <div class="product-card__info">
+      {%- if show_vendor and card_product.vendor != blank -%}
+        <p class="product-card__vendor">{{ card_product.vendor | escape }}</p>
+      {%- endif -%}
+
+      <h3 class="product-card__title">{{ card_product.title | escape }}</h3>
+
+      <p class="product-card__price">
+        {%- if card_product.compare_at_price > card_product.price -%}
+          <span class="product-card__price--sale">{{ card_product.price | money }}</span>
+          <s class="product-card__price--compare">{{ card_product.compare_at_price | money }}</s>
+        {%- else -%}
+          {{ card_product.price | money }}
+        {%- endif -%}
+      </p>
+
+      {%- unless card_product.available -%}
+        <span class="product-card__badge product-card__badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
+      {%- endunless -%}
+    </div>
+  </a>
+</article>

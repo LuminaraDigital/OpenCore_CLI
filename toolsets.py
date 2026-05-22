@@ -153,7 +153,14 @@ TOOLSETS = {
     
     "skills": {
         "description": "Access, create, edit, and manage skill documents with specialized instructions and knowledge",
-        "tools": ["skills_list", "skill_view", "skill_manage"],
+        "tools": [
+            "skills_list",
+            "skill_view",
+            "skill_manage",
+            "ghost_publish",
+            "ghost_monetisation",
+            "ghost_seo",
+        ],
         "includes": []
     },
     

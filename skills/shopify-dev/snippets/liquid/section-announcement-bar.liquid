@@ -1,0 +1,78 @@
+{% comment %}
+  Announcement bar section — add to JSON template via theme editor
+{% endcomment %}
+
+{%- if section.settings.show_bar -%}
+  <div
+    class="announcement-bar"
+    style="--announcement-bg: {{ section.settings.background_color }}; --announcement-text: {{ section.settings.text_color }};"
+    role="region"
+    aria-label="{{ 'sections.announcement.label' | t }}"
+  >
+    <div class="announcement-bar__inner page-width">
+      {%- if section.settings.link != blank -%}
+        <a href="{{ section.settings.link }}" class="announcement-bar__message">
+          {{ section.settings.message | escape }}
+        </a>
+      {%- else -%}
+        <p class="announcement-bar__message">{{ section.settings.message | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.show_dismiss -%}
+        <button type="button" class="announcement-bar__dismiss" data-announcement-dismiss aria-label="{{ 'accessibility.close' | t }}">
+          &times;
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "section",
+  "class": "announcement-bar-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_bar",
+      "label": "Show announcement",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Message",
+      "default": "Free shipping on orders over $100"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link (optional)"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dismiss",
+      "label": "Allow dismiss",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar"
+    }
+  ]
+}
+{% endschema %}

@@ -1,5 +1,5 @@
 """
-Configuration management for Hermes Agent.
+Configuration management for Luminara Agent.
 
 Config files are stored in ~/.hermes/ for easy access:
 - ~/.hermes/config.yaml  - All settings (model, toolsets, terminal, etc.)
@@ -995,7 +995,7 @@ DEFAULT_CONFIG = {
         # `git status` to verify edits landed.  Set false to suppress.
         "file_mutation_verifier": True,
         "show_cost": False,       # Show $ cost in the status bar (off by default)
-        "skin": "default",
+        "skin": "luminara",
         # UI language for static user-facing messages (approval prompts, a
         # handful of gateway slash-command replies).  Does NOT affect agent
         # responses, log lines, tool outputs, or slash-command descriptions.
@@ -1154,6 +1154,9 @@ DEFAULT_CONFIG = {
         "user_profile_enabled": True,
         "memory_char_limit": 2200,   # ~800 tokens at 2.75 chars/token
         "user_char_limit": 1375,     # ~500 tokens at 2.75 chars/token
+        # Hybrid vector memory in state.db (sentence-transformers optional).
+        "vector_memory_enabled": True,
+        "vector_retrieve_top_k": 5,
         # External memory provider plugin (empty = built-in only).
         # Set to a provider name to activate: "openviking", "mem0",
         # "hindsight", "holographic", "retaindb", "byterover".
@@ -1348,7 +1351,7 @@ DEFAULT_CONFIG = {
     # WhatsApp platform settings (gateway mode)
     "whatsapp": {
         # Reply prefix prepended to every outgoing WhatsApp message.
-        # Default (None) uses the built-in "⚕ *Hermes Agent*" header.
+        # Default (None) uses the built-in Luminara header from the active skin.
         # Set to "" (empty string) to disable the header entirely.
         # Supports \n for newlines, e.g. "🤖 *My Bot*\n──────\n"
     },
@@ -2184,6 +2187,72 @@ OPTIONAL_ENV_VARS = {
         "tools": ["web_search", "web_extract", "web_crawl"],
         "password": True,
         "category": "tool",
+    },
+    "LUMINARA_CMS_MODE": {
+        "description": "CMS backend: native (SQLite, no VPS), auto, or ghost (external)",
+        "prompt": "CMS mode (native | auto | ghost)",
+        "password": False,
+        "category": "setting",
+        "tools": ["ghost_publish", "ghost_seo", "ghost_monetisation"],
+    },
+    "GHOST_URL": {
+        "description": "External Ghost blog URL (optional; omit for native CMS)",
+        "prompt": "Ghost site URL (https://your-blog.example.com)",
+        "url": "https://ghost.org/docs/admin-api/",
+        "password": False,
+        "tools": ["ghost_publish"],
+        "category": "tool",
+        "advanced": True,
+    },
+    "GHOST_ADMIN_API_KEY": {
+        "description": "Ghost Admin API key (id:secret from Settings → Integrations)",
+        "prompt": "Ghost Admin API key",
+        "url": "https://ghost.org/docs/admin-api/",
+        "password": True,
+        "tools": ["ghost_publish"],
+        "category": "tool",
+    },
+    "GHOST_CONTENT_API_KEY": {
+        "description": "Ghost Content API key (read published posts)",
+        "prompt": "Ghost Content API key",
+        "url": "https://ghost.org/docs/content-api/",
+        "password": True,
+        "tools": ["ghost_publish"],
+        "category": "tool",
+        "advanced": True,
+    },
+    "GHOST_WEBHOOK_SECRET": {
+        "description": "HMAC secret for Ghost member/post webhooks (Integrations → Webhooks)",
+        "prompt": "Ghost webhook signing secret",
+        "url": "https://ghost.org/docs/webhooks/",
+        "password": True,
+        "category": "tool",
+    },
+    "LUMINARA_WEBHOOK_PUBLIC_BASE": {
+        "description": "Public HTTPS base URL for webhook registration (e.g. https://agent.example.com)",
+        "prompt": "Webhook public base URL",
+        "password": False,
+        "category": "setting",
+    },
+    "LUMINARA_GHOST_PROFILE_ID": {
+        "description": "Business DNA profile id for Ghost audience leads in Luminara CRM",
+        "prompt": "Ghost leads profile id",
+        "password": False,
+        "category": "setting",
+    },
+    "LUMINARA_GHOST_REVENUE_TELEGRAM_CHAT_ID": {
+        "description": "Telegram chat id for weekly Ghost MRR revenue summaries",
+        "prompt": "Ghost revenue Telegram chat id",
+        "password": False,
+        "category": "messaging",
+    },
+    "GHOST_CLI": {
+        "description": "Path to Timescale ghost.build binary (not Ghost CMS ghost-cli)",
+        "prompt": "ghost.build CLI path (e.g. %LOCALAPPDATA%\\Programs\\Ghost\\ghost.exe)",
+        "url": "https://ghost.build/docs/",
+        "password": False,
+        "category": "tool",
+        "advanced": True,
     },
     "SEARXNG_URL": {
         "description": "URL of your SearXNG instance for free self-hosted web search",
@@ -3431,7 +3500,9 @@ def warn_deprecated_cwd_env_vars(config: Optional[Dict[str, Any]] = None) -> Non
             f"this is deprecated."
         )
     if lines:
-        hint_path = os.environ.get("HERMES_HOME", "~/.hermes")
+        from hermes_constants import display_hermes_home
+
+        hint_path = display_hermes_home()
         lines.insert(0, "\033[33m⚠ Deprecated .env settings detected:\033[0m")
         lines.append(
             f"  \033[2mMove to config.yaml instead:  "
@@ -4879,7 +4950,8 @@ def show_config():
     
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.CYAN))
-    print(color("│              ⚕ Hermes Configuration                    │", Colors.CYAN))
+    title = "✨ Luminara Configuration" if os.environ.get("HERMES_OPENCORE_CLI") else "⚕ Hermes Configuration"
+    print(color(f"│{title:^57}│", Colors.CYAN))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.CYAN))
     
     # Paths

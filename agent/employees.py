@@ -25,10 +25,17 @@ _REPO_EXAMPLE = Path(__file__).resolve().parent.parent / "employees.yaml.example
 
 # Map employee ``name`` → memory subdirectory under agents/
 _MEMORY_DIR_ALIASES = {
-    "seo-specialist": "seo-agent",
-    "shopify-dev": "shopify-agent",
-    "web3-engineer": "web3-engineer",
+    "lead-gen-specialist": "lead-gen-specialist",
+    "sales-coach": "sales-coach",
+    "seo-specialist": "seo-specialist",
+    "ads-manager": "ads-manager",
+    "analytics-analyst": "analytics-analyst",
+    "content-strategist": "content-strategist",
+    "content-publisher": "content-publisher",
     "marketing-manager": "marketing-manager",
+    # Legacy / non-marketing employees (optional installs)
+    "shopify-dev": "shopify-dev",
+    "web3-engineer": "web3-engineer",
 }
 
 
@@ -40,6 +47,8 @@ class Employee:
     budget_usd_month: float = 10.0
     soul: str = ""
     enabled: bool = True
+    skills: List[str] = field(default_factory=list)
+    toolsets: List[str] = field(default_factory=list)
     extra: Dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -88,6 +97,40 @@ def _month_start_iso() -> str:
     return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
 
 
+def _parse_skills_field(raw: Any) -> List[str]:
+    if raw is None:
+        return []
+    if isinstance(raw, list):
+        return [str(s).strip() for s in raw if str(s).strip()]
+    if isinstance(raw, str):
+        return [p.strip() for p in raw.split(",") if p.strip()]
+    return []
+
+
+def _parse_toolsets_field(raw: Any) -> List[str]:
+    return _parse_skills_field(raw)
+
+
+def _extract_published_url(text: str) -> Optional[str]:
+    """Best-effort URL from employee output (Ghost post, published link)."""
+    if not text:
+        return None
+    patterns = [
+        r"https?://[^\s\)\]\"']+/[^\s\)\]\"']*",
+        r"published[_ ]?url[:\s]+<?(https?://[^\s>]+)>?",
+    ]
+    for pat in patterns:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            url = m.group(1) if m.lastindex else m.group(0)
+            return url.rstrip(".,;)")
+    return None
+
+
+_DEFAULT_EMPLOYEE_TOOLSETS = ["terminal", "file", "web", "search"]
+_CONTENT_PUBLISHER_TOOLSETS = ["file", "web", "search", "skills"]
+
+
 class EmployeeManager:
     """Load YAML employees and run delegated tasks via in-process AIAgent."""
 
@@ -125,6 +168,8 @@ class EmployeeManager:
                 budget_usd_month=float(item.get("budget_usd_month", 10.0) or 10.0),
                 soul=str(item.get("soul", "")).strip(),
                 enabled=bool(item.get("enabled", True)),
+                skills=_parse_skills_field(item.get("skills")),
+                toolsets=_parse_toolsets_field(item.get("toolsets")),
                 extra={
                     k: v
                     for k, v in item.items()
@@ -136,6 +181,8 @@ class EmployeeManager:
                         "budget_usd_month",
                         "soul",
                         "enabled",
+                        "skills",
+                        "toolsets",
                     }
                 },
             )
@@ -231,6 +278,7 @@ class EmployeeManager:
         try:
             from run_agent import AIAgent
 
+            toolsets = self._resolve_toolsets(emp)
             agent = AIAgent(
                 model=model or "",
                 provider=provider,
@@ -239,7 +287,7 @@ class EmployeeManager:
                 ephemeral_system_prompt=system,
                 platform="employee",
                 session_id=f"employee_{employee_name}_{uuid.uuid4().hex[:8]}",
-                enabled_toolsets=["terminal", "file", "web", "search"],
+                enabled_toolsets=toolsets,
                 max_iterations=40,
             )
             result = agent.run_conversation(task)
@@ -250,6 +298,10 @@ class EmployeeManager:
                 or 0.0
             )
             ok = bool(response) and not result.get("interrupted")
+            published_url = _extract_published_url(response)
+
+            if ok and published_url:
+                self._append_employee_publish_log(emp, published_url, task)
 
             if task_id:
                 try:
@@ -259,7 +311,11 @@ class EmployeeManager:
                     if ok:
                         brain.complete_task(
                             task_id,
-                            result={"response_preview": str(response)[:2000]},
+                            result={
+                                "response_preview": str(response)[:2000],
+                                "published_url": published_url,
+                                "employee": employee_name,
+                            },
                             cost_usd=cost,
                         )
                     else:
@@ -267,12 +323,26 @@ class EmployeeManager:
                 except Exception:
                     pass
 
+            if ok and cost > 0:
+                try:
+                    from services.employee_budget import attribute_delegate_spend
+
+                    attribute_delegate_spend(
+                        employee_name,
+                        cost,
+                        f"delegate:{task_id or employee_name}",
+                    )
+                except Exception as exc:
+                    logger.debug("Delegate spend attribution skipped: %s", exc)
+
             return {
                 "success": ok,
                 "employee": employee_name,
                 "response": response,
                 "cost_usd": cost,
                 "model": emp.model,
+                "task_id": task_id,
+                "published_url": published_url,
             }
         except Exception as exc:
             if task_id:
@@ -285,18 +355,71 @@ class EmployeeManager:
             logger.exception("Employee delegation failed for %s", employee_name)
             return {"success": False, "error": str(exc), "employee": employee_name}
 
+    def _resolve_toolsets(self, emp: Employee) -> List[str]:
+        if emp.toolsets:
+            return list(emp.toolsets)
+        if emp.name == "content-publisher":
+            return list(_CONTENT_PUBLISHER_TOOLSETS)
+        if emp.skills:
+            base = list(_DEFAULT_EMPLOYEE_TOOLSETS)
+            if "skills" not in base:
+                base.append("skills")
+            return base
+        return list(_DEFAULT_EMPLOYEE_TOOLSETS)
+
+    def _append_employee_publish_log(
+        self, emp: Employee, url: str, task: str
+    ) -> None:
+        mem = self.home / "agents" / emp.memory_dir_name / "memories" / "MEMORY.md"
+        mem.parent.mkdir(parents=True, exist_ok=True)
+        date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        line = f"### [{date}] Published: {url} — {task[:120]}"
+        if mem.is_file():
+            text = mem.read_text(encoding="utf-8")
+            text = text.rstrip() + "\n" + line + "\n"
+        else:
+            text = f"# {emp.name} memory\n\n{line}\n"
+        mem.write_text(text, encoding="utf-8")
+
     def _build_employee_system_prompt(self, emp: Employee) -> str:
         lines = [
-            f"You are {emp.name}, a specialist employee at Luminara Digital / OpenCore.",
+            f"You are {emp.name}, a specialist employee at Luminara Digital.",
             f"Your role: {emp.role}",
         ]
         if emp.soul:
             lines.append(emp.soul)
+        skill_block = self._load_employee_skills_block(emp)
+        if skill_block:
+            lines.append(skill_block)
         lines.append(
             "Complete only the assigned task. Be concise. Return actionable output "
             "the CEO can forward to the user."
         )
+        if emp.name == "content-publisher" or "ghost-publisher" in (emp.skills or []):
+            lines.append(
+                "When you publish to Ghost, end your reply with a line: "
+                "Published URL: https://..."
+            )
         return "\n\n".join(lines)
+
+    def _load_employee_skills_block(self, emp: Employee) -> str:
+        if not emp.skills:
+            return ""
+        parts: List[str] = ["## Loaded skills (follow these procedures)"]
+        for skill_name in emp.skills:
+            try:
+                from agent.skill_commands import _load_skill_payload
+
+                loaded = _load_skill_payload(skill_name)
+                if not loaded:
+                    parts.append(f"\n### {skill_name}\n(skill not found — use skills_list)")
+                    continue
+                payload, _dir, display = loaded
+                content = str(payload.get("content") or "")[:12000]
+                parts.append(f"\n### {display}\n{content}")
+            except Exception as exc:
+                parts.append(f"\n### {skill_name}\n(load failed: {exc})")
+        return "\n".join(parts)
 
     def save_employees(self, employees: List[Employee]) -> None:
         payload = {
@@ -308,6 +431,8 @@ class EmployeeManager:
                     "budget_usd_month": e.budget_usd_month,
                     "soul": e.soul,
                     "enabled": e.enabled,
+                    **({"skills": e.skills} if e.skills else {}),
+                    **({"toolsets": e.toolsets} if e.toolsets else {}),
                     **e.extra,
                 }
                 for e in employees

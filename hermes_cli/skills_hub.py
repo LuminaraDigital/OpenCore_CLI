@@ -542,32 +542,78 @@ def do_install(identifier: str, category: str = "", force: bool = False,
         return
     c.print(f"[dim]Quarantined to {q_path.relative_to(q_path.parent.parent.parent)}[/]")
 
-    # Scan
+    # Scan SKILL.md (OpenCore skill scanner) + full directory (skills_guard)
     c.print("[bold]Running security scan...[/]")
-    scan_source = getattr(bundle, "identifier", "") or getattr(meta, "identifier", "") or identifier
-    result = scan_skill(q_path, source=scan_source)
-    c.print(format_scan_report(result))
+    from agent.skill_scanner import (
+        evaluate_install as evaluate_skill_md_install,
+        format_report as format_skill_md_report,
+        log_scan_result,
+        scan_skill_directory,
+    )
 
-    # Check install policy
-    allowed, reason = should_allow_install(result, force=force)
-    if not allowed:
-        c.print(f"\n[bold red]Installation blocked:[/] {reason}")
-        # Clean up quarantine
+    md_result = scan_skill_directory(q_path, bundle.name)
+    c.print(format_skill_md_report(md_result))
+    log_scan_result(md_result, context="install")
+
+    md_allowed, md_reason = evaluate_skill_md_install(md_result, force=force)
+    if md_allowed is False:
+        c.print(f"\n[bold red]Installation blocked:[/] {md_reason}")
         shutil.rmtree(q_path, ignore_errors=True)
         from tools.skills_hub import append_audit_log
-        append_audit_log("BLOCKED", bundle.name, bundle.source,
-                         bundle.trust_level, result.verdict,
-                         f"{len(result.findings)}_findings")
+        append_audit_log(
+            "BLOCKED",
+            bundle.name,
+            bundle.source,
+            bundle.trust_level,
+            "skill_scanner",
+            f"{len(md_result.critical_findings)}_critical",
+        )
         return
+
+    scan_source = getattr(bundle, "identifier", "") or getattr(meta, "identifier", "") or identifier
+    guard_result = scan_skill(q_path, source=scan_source)
+    c.print("[dim]Directory scan (skills_guard):[/]")
+    c.print(format_scan_report(guard_result))
+
+    guard_allowed, guard_reason = should_allow_install(guard_result, force=force)
+    if guard_allowed is False:
+        c.print(f"\n[bold red]Installation blocked:[/] {guard_reason}")
+        shutil.rmtree(q_path, ignore_errors=True)
+        from tools.skills_hub import append_audit_log
+        append_audit_log(
+            "BLOCKED",
+            bundle.name,
+            bundle.source,
+            bundle.trust_level,
+            guard_result.verdict,
+            f"{len(guard_result.findings)}_findings",
+        )
+        return
+
+    needs_confirm = md_allowed is None or guard_allowed is None
+    if needs_confirm and not force and not skip_confirm:
+        c.print(f"\n[yellow]Review required:[/] {md_reason}")
+        if guard_allowed is None:
+            c.print(f"[yellow]{guard_reason}[/]")
+        c.print("[bold]Proceed with installation despite warnings?[/]")
+        try:
+            answer = input("Confirm [y/N]: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            answer = "n"
+        if answer not in {"y", "yes"}:
+            c.print("[dim]Installation cancelled.[/]\n")
+            shutil.rmtree(q_path, ignore_errors=True)
+            return
 
     if extra_metadata:
         metadata_lines = _format_extra_metadata_lines(extra_metadata)
         if metadata_lines:
             c.print(Panel("\n".join(metadata_lines), title="Upstream Metadata", border_style="blue"))
 
-    # Confirm with user — show appropriate warning based on source
-    # skip_confirm bypasses the prompt (needed in TUI mode where input() hangs)
-    if not force and not skip_confirm:
+    # Confirm with user — show appropriate warning based on source.
+    # skip_confirm bypasses the prompt (needed in TUI mode where input() hangs).
+    # Skip if we already confirmed WARN-tier findings above.
+    if not force and not skip_confirm and not needs_confirm:
         c.print()
         if bundle.source == "official":
             c.print(Panel(
@@ -600,7 +646,9 @@ def do_install(identifier: str, category: str = "", force: bool = False,
 
     # Install
     try:
-        install_dir = install_from_quarantine(q_path, bundle.name, category, bundle, result)
+        install_dir = install_from_quarantine(
+            q_path, bundle.name, category, bundle, guard_result
+        )
     except ValueError as exc:
         c.print(f"[bold red]Installation blocked:[/] {exc}\n")
         shutil.rmtree(q_path, ignore_errors=True)
@@ -900,37 +948,69 @@ def do_update(name: Optional[str] = None, console: Optional[Console] = None) -> 
     c.print(f"[bold green]Updated {len(updates)} skill(s).[/]\n")
 
 
-def do_audit(name: Optional[str] = None, console: Optional[Console] = None) -> None:
-    """Re-run security scan on installed hub skills."""
-    from tools.skills_hub import HubLockFile, SKILLS_DIR
-    from tools.skills_guard import scan_skill, format_scan_report
+def do_scan(target: str, console: Optional[Console] = None) -> None:
+    """Scan a skill path or installed skill name without installing."""
+    from agent.skill_scanner import format_report, scan_skill_directory, scan_skill_md_file
+    from tools.skill_manager_tool import _find_skill
 
     c = console or _console
-    lock = HubLockFile()
-    installed = lock.list_installed()
+    path = Path(target)
+    if path.is_file() and path.name.upper() == "SKILL.MD":
+        result = scan_skill_md_file(path)
+    elif path.is_dir():
+        result = scan_skill_directory(path)
+    else:
+        found = _find_skill(target)
+        if not found:
+            c.print(f"[bold red]Error:[/] No skill or path found for '{target}'.\n")
+            return
+        result = scan_skill_directory(found["path"], target)
 
-    if not installed:
-        c.print("[dim]No hub-installed skills to audit.[/]\n")
+    c.print()
+    c.print(format_report(result))
+    c.print()
+
+
+def do_audit(name: Optional[str] = None, console: Optional[Console] = None) -> None:
+    """Re-run SKILL.md security scan on all installed skills."""
+    from agent.skill_scanner import format_report, scan_skill_directory
+    from tools.skills_tool import _find_all_skills
+
+    c = console or _console
+    skills = _find_all_skills(skip_disabled=True)
+    if not skills:
+        c.print("[dim]No installed skills to audit.[/]\n")
         return
 
-    targets = installed
     if name:
-        targets = [e for e in installed if e["name"] == name]
-        if not targets:
-            c.print(f"[bold red]Error:[/] '{name}' is not a hub-installed skill.\n")
+        skills = [s for s in skills if s["name"] == name]
+        if not skills:
+            c.print(f"[bold red]Error:[/] No installed skill named '{name}'.\n")
             return
 
-    c.print(f"\n[bold]Auditing {len(targets)} skill(s)...[/]\n")
+    c.print(f"\n[bold]Auditing {len(skills)} skill(s) with OpenCore skill scanner...[/]\n")
 
-    for entry in targets:
-        skill_path = SKILLS_DIR / entry["install_path"]
+    blocked = warned = clean = 0
+    for skill in sorted(skills, key=lambda s: s["name"]):
+        skill_path = Path(skill["path"])
         if not skill_path.exists():
-            c.print(f"[yellow]Warning:[/] {entry['name']} — path missing: {entry['install_path']}")
+            c.print(f"[yellow]Warning:[/] {skill['name']} — path missing: {skill_path}")
             continue
 
-        result = scan_skill(skill_path, source=entry.get("identifier", entry["source"]))
-        c.print(format_scan_report(result))
+        result = scan_skill_directory(skill_path, skill["name"])
+        c.print(format_report(result))
+        if result.recommendation == "BLOCK":
+            blocked += 1
+        elif result.recommendation == "WARN":
+            warned += 1
+        else:
+            clean += 1
         c.print()
+
+    c.print(
+        f"[dim]Summary: {clean} allow, {warned} warn, {blocked} block "
+        f"(of {len(skills)} scanned)[/]\n"
+    )
 
 
 def do_uninstall(name: str, console: Optional[Console] = None,
@@ -1336,6 +1416,8 @@ def skills_command(args) -> None:
         do_check(name=getattr(args, "name", None))
     elif action == "update":
         do_update(name=getattr(args, "name", None))
+    elif action == "scan":
+        do_scan(getattr(args, "target", ""))
     elif action == "audit":
         do_audit(name=getattr(args, "name", None))
     elif action == "uninstall":

@@ -521,31 +521,18 @@ class ChatCompletionsTransport(ProviderTransport):
 
         tool_calls = None
         if msg.tool_calls:
-            tool_calls = []
-            for tc in msg.tool_calls:
-                # Preserve provider-specific extras on the tool call.
-                # Gemini 3 thinking models attach extra_content with
-                # thought_signature — without replay on the next turn the API
-                # rejects the request with 400.
-                tc_provider_data: dict[str, Any] = {}
-                extra = getattr(tc, "extra_content", None)
-                if extra is None and hasattr(tc, "model_extra"):
-                    extra = (tc.model_extra or {}).get("extra_content")
-                if extra is not None:
-                    if hasattr(extra, "model_dump"):
-                        try:
-                            extra = extra.model_dump()
-                        except Exception:
-                            pass
-                    tc_provider_data["extra_content"] = extra
-                tool_calls.append(
-                    ToolCall(
-                        id=tc.id,
-                        name=tc.function.name,
-                        arguments=tc.function.arguments,
-                        provider_data=tc_provider_data or None,
-                    )
-                )
+            from agent.ollama_tools import normalize_tool_calls_from_api
+
+            tool_calls = normalize_tool_calls_from_api(msg.tool_calls)
+        if not tool_calls:
+            from agent.ollama_tools import recover_tool_calls_from_content
+
+            recovered, cleaned = recover_tool_calls_from_content(
+                msg.content, None
+            )
+            if recovered:
+                tool_calls = recovered
+                msg.content = cleaned or None
 
         usage = None
         if hasattr(response, "usage") and response.usage:

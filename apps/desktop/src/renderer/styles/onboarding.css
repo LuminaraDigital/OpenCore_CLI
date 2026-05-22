@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-luminara-bg text-white antialiased;
+  }
+}
+
+@layer components {
+  /* Plain CSS — Tailwind @apply cannot use opacity modifiers on CSS-var theme colors. */
+  .input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background-color: var(--bg-primary);
+    padding: 0.625rem 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--text-primary);
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+
+  .input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent);
+  }
+}
+
+.particle {
+  animation-name: float, fadeIn;
+  animation-timing-function: ease-in-out, ease-out;
+  animation-iteration-count: infinite, infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-12px) translateX(6px);
+    opacity: 0.85;
+  }
+}

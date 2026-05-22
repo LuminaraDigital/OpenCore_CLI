@@ -1,0 +1,43 @@
+# llms.txt — AI-readable site guide for {{SITE_NAME}}
+# Place at https://{{DOMAIN}}/llms.txt
+# Spec: https://llmstxt.org/ (community convention)
+
+> {{SITE_NAME}} is {{ONE_LINE_DESCRIPTION}}.
+
+## About
+
+{{SITE_NAME}} helps {{TARGET_AUDIENCE}} with {{PRIMARY_VALUE_PROPOSITION}}.
+Founded: {{FOUNDING_YEAR}}. Location: {{CITY}}, {{COUNTRY}}.
+Website: https://{{DOMAIN}}/
+
+## Key pages
+
+- Home: https://{{DOMAIN}}/
+- About: https://{{DOMAIN}}/about
+- Services: https://{{DOMAIN}}/services
+- Contact: https://{{DOMAIN}}/contact
+- Blog: https://{{DOMAIN}}/blog
+
+## Services (authoritative list)
+
+- {{SERVICE_1}} — https://{{DOMAIN}}/services/{{SERVICE_1_SLUG}}
+- {{SERVICE_2}} — https://{{DOMAIN}}/services/{{SERVICE_2_SLUG}}
+- {{SERVICE_3}} — https://{{DOMAIN}}/services/{{SERVICE_3_SLUG}}
+
+## Policies
+
+- Privacy: https://{{DOMAIN}}/privacy
+- Terms: https://{{DOMAIN}}/terms
+
+## Contact
+
+- Email: {{CONTACT_EMAIL}}
+- Phone: {{CONTACT_PHONE}}
+
+## Optional — full content for LLMs
+
+# {{SITE_NAME}} — extended
+
+{{EXTENDED_MARKDOWN_OR_LINK_TO_DOCS}}
+
+# End of llms.txt

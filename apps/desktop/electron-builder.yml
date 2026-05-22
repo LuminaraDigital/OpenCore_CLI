@@ -1,0 +1,82 @@
+appId: io.luminaradigital.desktop
+productName: Luminara Digital
+copyright: "© 2026 Luminara Digital Pty Ltd"
+
+directories:
+  output: dist/installers
+  buildResources: build-resources
+
+files:
+  - dist/main/**/*
+  - dist/preload/**/*
+  - dist/renderer/**/*
+  - package.json
+  - "!**/*.map"
+
+asar: true
+compression: maximum
+
+extraResources:
+  - from: ../backend/dist
+    to: backend
+    filter:
+      - "luminara-backend*"
+  - from: ../../runtime/bin
+    to: runtime/bin
+    filter:
+      - "**/*"
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.png
+  publisherName: "Luminara Digital Pty Ltd"
+  # Code signing: set CODESIGN_CERT_FILE + CODESIGN_CERT_PASSWORD in CI only.
+  signDlls: false
+  extraResources:
+    - from: ../../runtime/installers/OllamaSetup.exe
+      to: installers/OllamaSetup.exe
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: false
+  allowElevation: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Luminara
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  installerSidebar: build-resources/installer-sidebar.bmp
+  deleteAppDataOnUninstall: false
+
+mac:
+  target:
+    - dmg
+  icon: build-resources/icons/icon.icns
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  entitlements: build-resources/mac/entitlements.mac.plist
+  entitlementsInherit: build-resources/mac/entitlements.mac.plist
+  notarize: true
+  gatekeeperAssess: false
+
+linux:
+  target:
+    - AppImage
+  icon: build-resources/icons
+  category: Office
+
+publish:
+  provider: github
+  owner: LuminaraDigital
+  repo: luminara-desktop
+  releaseType: release
+
+electronUpdaterCompatibility: ">=2.16"
+
+# Auto-updater feed: latest.yml / latest-mac.yml on GitHub Releases (electron-builder publish).
+# Configure GH_TOKEN + publish block when running: electron-builder --publish always

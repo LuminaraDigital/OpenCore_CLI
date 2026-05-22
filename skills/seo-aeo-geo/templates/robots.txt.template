@@ -1,0 +1,60 @@
+# robots.txt for https://{{DOMAIN}}/
+# Review with legal/marketing before blocking AI crawlers.
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /account/
+Disallow: /api/
+Disallow: /*?*utm_
+Disallow: /*?*sessionid=
+
+# Sitemap
+Sitemap: https://{{DOMAIN}}/sitemap.xml
+
+# --- Optional: LLM / AI crawlers (GEO policy) ---
+# Allow = participate in AI search citations; Disallow = opt out.
+# Uncomment ONE policy block per bot family.
+
+# OpenAI (ChatGPT browsing / OAI-SearchBot)
+# User-agent: GPTBot
+# Allow: /
+# User-agent: OAI-SearchBot
+# Allow: /
+
+# Anthropic
+# User-agent: ClaudeBot
+# Allow: /
+# User-agent: anthropic-ai
+# Allow: /
+
+# Google AI summaries (separate from Googlebot)
+# User-agent: Google-Extended
+# Allow: /
+
+# Perplexity
+# User-agent: PerplexityBot
+# Allow: /
+
+# Common Crawl (used by many AI training datasets)
+# User-agent: CCBot
+# Disallow: /
+
+# Example: block all listed AI bots (strict GEO opt-out)
+# User-agent: GPTBot
+# Disallow: /
+# User-agent: ClaudeBot
+# Disallow: /
+# User-agent: Google-Extended
+# Disallow: /
+# User-agent: PerplexityBot
+# Disallow: /
+
+# --- Standard search engines (usually allow) ---
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /

@@ -763,6 +763,18 @@ def run_conversation(
         # results before sending to the API.  Runs unconditionally — not
         # gated on context_compressor — so orphans from session loading or
         # manual message manipulation are always caught.
+        if getattr(agent, "base_url", None):
+            try:
+                from agent.ollama_tools import (
+                    adapt_api_messages_for_ollama,
+                    is_ollama_endpoint,
+                )
+
+                if is_ollama_endpoint(agent.base_url):
+                    api_messages = adapt_api_messages_for_ollama(api_messages)
+            except Exception:
+                pass
+
         api_messages = agent._sanitize_api_messages(api_messages)
 
         # Drop thinking-only assistant turns (reasoning but no visible
@@ -2873,6 +2885,25 @@ def run_conversation(
                 else:
                     assistant_message.content = str(raw)
 
+            if getattr(agent, "base_url", None):
+                try:
+                    from agent.ollama_tools import (
+                        is_ollama_endpoint,
+                        recover_tool_calls_from_content,
+                    )
+
+                    if is_ollama_endpoint(agent.base_url):
+                        recovered, cleaned = recover_tool_calls_from_content(
+                            assistant_message.content,
+                            assistant_message.tool_calls,
+                        )
+                        if recovered and recovered is not assistant_message.tool_calls:
+                            assistant_message.tool_calls = recovered
+                            assistant_message.content = cleaned
+                            finish_reason = "tool_calls"
+                except Exception:
+                    pass
+
             try:
                 from hermes_cli.plugins import invoke_hook as _invoke_hook
                 _assistant_tool_calls = getattr(assistant_message, "tool_calls", None) or []
@@ -3975,6 +4006,22 @@ def run_conversation(
         final_response=final_response,
         interrupted=interrupted,
     )
+
+    # Experience distillation — suggest saving multi-step successes as skills.
+    try:
+        from agent.skill_extractor import maybe_append_skill_distillation
+
+        final_response = maybe_append_skill_distillation(
+            final_response,
+            user_message=original_user_message,
+            messages=messages,
+            completed=completed,
+            interrupted=interrupted,
+            skill_manage_available="skill_manage" in agent.valid_tool_names,
+        )
+        result["final_response"] = final_response
+    except Exception:
+        logger.debug("Skill distillation hint skipped", exc_info=True)
 
     # Background memory/skill review — runs AFTER the response is delivered
     # so it never competes with the user's task for model attention.

@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import List, Optional
 
+from hermes_constants import display_hermes_home
+
 _PROFILE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
 # Directories bootstrapped inside every new profile
@@ -676,7 +678,7 @@ def create_profile(
 
     if canon == "default":
         raise ValueError(
-            "Cannot create a profile named 'default' — it is the built-in profile (~/.hermes)."
+            f"Cannot create a profile named 'default' — it is the built-in profile ({display_hermes_home()})."
         )
 
     profile_dir = get_profile_dir(canon)
@@ -835,7 +837,7 @@ def delete_profile(name: str, yes: bool = False) -> Path:
 
     if canon == "default":
         raise ValueError(
-            "Cannot delete the default profile (~/.hermes).\n"
+            f"Cannot delete the default profile ({display_hermes_home()}).\n"
             "To remove everything, use: hermes uninstall"
         )
 
@@ -1259,7 +1261,7 @@ def import_profile(archive_path: str, name: Optional[str] = None) -> Path:
     validate_profile_name(canon)
     if canon == "default":
         raise ValueError(
-            "Cannot import as 'default' — that is the built-in root profile (~/.hermes). "
+            f"Cannot import as 'default' — that is the built-in root profile ({display_hermes_home()}). "
             "Specify a different name: hermes profile import <archive> --name <name>"
         )
 

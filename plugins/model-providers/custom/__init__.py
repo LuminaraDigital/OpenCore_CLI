@@ -15,6 +15,14 @@ from providers.base import ProviderProfile
 class CustomProfile(ProviderProfile):
     """Custom/Ollama local provider — think=false and num_ctx support."""
 
+    def prepare_messages(self, messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        try:
+            from agent.ollama_tools import adapt_api_messages_for_ollama
+
+            return adapt_api_messages_for_ollama(messages)
+        except Exception:
+            return messages
+
     def build_api_kwargs_extras(
         self,
         *,

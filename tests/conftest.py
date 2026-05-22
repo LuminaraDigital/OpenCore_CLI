@@ -36,6 +36,22 @@ PROJECT_ROOT = Path(__file__).parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# Business DNA schema package (packages/business-dna-schema → business_dna_schema)
+_bds_dir = PROJECT_ROOT / "packages" / "business-dna-schema"
+if _bds_dir.is_dir():
+    import importlib.util
+
+    if "business_dna_schema" not in sys.modules:
+        _spec = importlib.util.spec_from_file_location(
+            "business_dna_schema",
+            _bds_dir / "__init__.py",
+            submodule_search_locations=[str(_bds_dir)],
+        )
+        if _spec and _spec.loader:
+            _mod = importlib.util.module_from_spec(_spec)
+            sys.modules["business_dna_schema"] = _mod
+            _spec.loader.exec_module(_mod)
+
 
 # ── Credential env-var filter ──────────────────────────────────────────────
 #
@@ -323,6 +339,11 @@ def _hermetic_environment(tmp_path, monkeypatch):
     (fake_hermes_home / "cron").mkdir()
     (fake_hermes_home / "memories").mkdir()
     (fake_hermes_home / "skills").mkdir()
+    # get_hermes_home() prefers LUMINARA_HOME over HERMES_HOME — set all aliases.
+    monkeypatch.delenv("LUMINARA_HOME", raising=False)
+    monkeypatch.delenv("OPENCORE_HOME", raising=False)
+    monkeypatch.setenv("LUMINARA_HOME", str(fake_hermes_home))
+    monkeypatch.setenv("OPENCORE_HOME", str(fake_hermes_home))
     monkeypatch.setenv("HERMES_HOME", str(fake_hermes_home))
 
     # 4. Deterministic locale / timezone / hashseed. CI runs in UTC with

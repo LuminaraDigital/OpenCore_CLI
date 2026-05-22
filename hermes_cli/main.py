@@ -5550,6 +5550,13 @@ def cmd_cron(args):
     cron_command(args)
 
 
+def cmd_tasks(args):
+    """OpenCore Task Brain — background task registry."""
+    from hermes_cli.tasks import tasks_command
+
+    sys.exit(tasks_command(args))
+
+
 def cmd_webhook(args):
     """Webhook subscription management."""
     from hermes_cli.webhook import webhook_command
@@ -5593,6 +5600,13 @@ def cmd_kanban(args):
     from hermes_cli.kanban import kanban_command
 
     return kanban_command(args)
+
+
+def cmd_employees(args):
+    """OpenCore AI employee org chart."""
+    from hermes_cli.employees import employees_command
+
+    return employees_command(args)
 
 
 def cmd_hooks(args):
@@ -10672,6 +10686,22 @@ def main():
     kanban_parser.set_defaults(func=cmd_kanban)
 
     # =========================================================================
+    # tasks command — OpenCore Task Brain
+    # =========================================================================
+    from hermes_cli.tasks import build_parser as _build_tasks_parser
+
+    tasks_parser = _build_tasks_parser(subparsers)
+    tasks_parser.set_defaults(func=cmd_tasks)
+
+    # =========================================================================
+    # employees command — OpenCore AI employee org chart
+    # =========================================================================
+    from hermes_cli.employees import build_parser as _build_employees_parser
+
+    employees_parser = _build_employees_parser(subparsers)
+    employees_parser.set_defaults(func=cmd_employees)
+
+    # =========================================================================
     # hooks command — shell-hook inspection and management
     # =========================================================================
     hooks_parser = subparsers.add_parser(
@@ -11078,8 +11108,17 @@ Examples:
         help="Specific skill to update (default: all outdated skills)",
     )
 
+    skills_scan = skills_subparsers.add_parser(
+        "scan",
+        help="Scan a SKILL.md file or installed skill without installing",
+    )
+    skills_scan.add_argument(
+        "target",
+        help="Skill name, directory path, or path to a SKILL.md file",
+    )
+
     skills_audit = skills_subparsers.add_parser(
-        "audit", help="Re-scan installed hub skills"
+        "audit", help="Scan all installed skills (SKILL.md security report)"
     )
     skills_audit.add_argument(
         "name", nargs="?", help="Specific skill to audit (default: all)"

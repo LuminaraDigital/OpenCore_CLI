@@ -1,0 +1,56 @@
+{% comment %}
+  Cart drawer snippet — pair with assets/cart-drawer.js for AJAX
+  Usage: {% render 'snippet-cart-drawer' %}
+{% endcomment %}
+
+<dialog id="cart-drawer" class="cart-drawer" aria-labelledby="cart-drawer-title">
+  <div class="cart-drawer__inner">
+    <header class="cart-drawer__header">
+      <h2 id="cart-drawer-title">{{ 'sections.cart.title' | t }}</h2>
+      <button type="button" class="cart-drawer__close" data-cart-drawer-close aria-label="{{ 'accessibility.close' | t }}">
+        &times;
+      </button>
+    </header>
+
+    <div class="cart-drawer__body" id="cart-drawer-items">
+      {%- if cart.item_count > 0 -%}
+        <ul class="cart-drawer__lines">
+          {%- for item in cart.items -%}
+            <li class="cart-drawer__line" data-line-key="{{ item.key }}">
+              {% if item.image %}
+                {{ item.image | image_url: width: 120 | image_tag: loading: 'lazy', alt: item.title }}
+              {% endif %}
+              <div class="cart-drawer__line-details">
+                <a href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                {%- unless item.variant.title == 'Default Title' -%}
+                  <p class="cart-drawer__variant">{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+                <p class="cart-drawer__qty">
+                  {{ 'sections.cart.headings.quantity' | t }}: {{ item.quantity }}
+                </p>
+                <p class="cart-drawer__price">{{ item.final_line_price | money }}</p>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <p class="cart-drawer__empty">{{ 'sections.cart.empty' | t }}</p>
+      {%- endif -%}
+    </div>
+
+    <footer class="cart-drawer__footer">
+      <p class="cart-drawer__subtotal">
+        <span>{{ 'sections.cart.subtotal' | t }}</span>
+        <strong>{{ cart.total_price | money }}</strong>
+      </p>
+      <a href="{{ routes.cart_url }}" class="cart-drawer__view-cart button button--secondary">
+        {{ 'sections.cart.view_cart' | t }}
+      </a>
+      <form action="{{ routes.cart_url }}" method="post">
+        <button type="submit" name="checkout" class="cart-drawer__checkout button button--primary">
+          {{ 'sections.cart.checkout' | t }}
+        </button>
+      </form>
+    </footer>
+  </div>
+</dialog>

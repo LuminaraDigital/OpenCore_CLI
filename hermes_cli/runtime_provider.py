@@ -790,9 +790,11 @@ def _resolve_azure_foundry_runtime(
     if not api_key:
         api_key = os.getenv("AZURE_FOUNDRY_API_KEY", "").strip()
     if not api_key:
+        from hermes_constants import display_hermes_home
+
         raise AuthError(
             "Azure Foundry requires an API key. Set AZURE_FOUNDRY_API_KEY in "
-            "~/.hermes/.env or run 'hermes model' to configure."
+            f"{display_hermes_home()}/.env or run 'hermes model' to configure."
         )
 
     # Anthropic SDK appends /v1/messages itself, so strip any trailing /v1

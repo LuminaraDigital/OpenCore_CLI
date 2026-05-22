@@ -384,7 +384,9 @@ def _cmd_backup(args) -> int:
     if snap is None:
         print("curator: snapshot failed — check logs (backup disabled or IO error)")
         return 1
-    print(f"curator: snapshot created at ~/.hermes/skills/.curator_backups/{snap.name}")
+    from hermes_constants import display_hermes_home
+
+    print(f"curator: snapshot created at {display_hermes_home()}/skills/.curator_backups/{snap.name}")
     return 0
 
 
@@ -436,8 +438,10 @@ def _cmd_rollback(args) -> int:
             else:
                 reason = cron.get("reason", "not captured")
                 print(f"  cron jobs:   not in snapshot ({reason})")
+    from hermes_constants import display_hermes_home
+
     print(
-        "\nThis will replace the current ~/.hermes/skills/ tree (a safety "
+        f"\nThis will replace the current {display_hermes_home()}/skills/ tree (a safety "
         "snapshot of the current state is taken first so this is undoable). "
         "Cron jobs that still exist will have their skills/skill fields "
         "restored from the snapshot; all other cron fields are left alone."

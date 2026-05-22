@@ -1,0 +1,115 @@
+# OpenCore CLI — continuous integration
+# Runs on every push to main and every pull request.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test & smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      TZ: UTC
+      LANG: C.UTF-8
+      PYTHONHASHSEED: "0"
+      HERMES_HOME: ${{ github.workspace }}/.ci-hermes-home
+      OPENCORE_HOME: ${{ github.workspace }}/.ci-hermes-home
+      LUMINARA_HOME: ${{ github.workspace }}/.ci-hermes-home
+      # conftest unsets credential vars; optional secret for future live smoke tests
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+        with:
+          persist-credentials: false
+
+      - name: Install system dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Create virtualenv
+        run: uv venv .venv --python 3.11
+
+      - name: Install core
+        run: |
+          source .venv/bin/activate
+          uv pip install -e .
+
+      - name: Install dev dependencies for pytest
+        run: |
+          source .venv/bin/activate
+          uv pip install -e ".[dev]"
+
+      - name: Run Python tests (CI-parity)
+        run: bash scripts/run_tests.sh -q --tb=short
+        env:
+          OPENROUTER_API_KEY: ""
+          OPENAI_API_KEY: ""
+          NOUS_API_KEY: ""
+
+      - name: Smoke test agency extras
+        run: |
+          source .venv/bin/activate
+          uv pip install -e ".[agency]"
+          python -c "import google.ads"
+
+      - name: Smoke test models-fast extras
+        run: |
+          source .venv/bin/activate
+          uv pip install -e ".[models-fast]"
+          python -c "import groq; import ollama"
+
+      - name: Run skill scanner on bundled skills
+        run: |
+          source .venv/bin/activate
+          # OpenCore / Luminara bundled skills (full upstream tree: --audit skills/)
+          for skill in \
+            luminara-agency \
+            seo-aeo-geo \
+            ton-miniapp \
+            google-ads-manager \
+            meta-ads-manager \
+            shopify-dev \
+            opencore-employees \
+            opencore-ceo; do
+            python -m agent.skill_scanner --audit "skills/${skill}"
+          done
+
+      - name: Desktop pre-release gates (automated)
+        run: |
+          source .venv/bin/activate
+          python scripts/check_branding.py
+          python -m pytest tests/test_desktop_diagnostics_redaction.py -q --tb=short -o "addopts="
+          cd apps/desktop
+          npm ci --prefer-offline --no-audit --no-fund
+          npm run typecheck
+
+      - name: Verify desktop ICO asset
+        run: |
+          test -f build-resources/icons/icon.ico
+          test "$(head -c 4 build-resources/icons/icon.ico | od -An -tx1 | tr -d ' \n')" = "00000100"
+
+      - name: VPS / Telegram deploy gates
+        run: bash scripts/pre_release_vps.sh

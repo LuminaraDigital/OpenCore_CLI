@@ -261,6 +261,13 @@ class MemoryStore:
             self._set_entries(target, entries)
             self.save_to_disk(target)
 
+        try:
+            from agent.memory_enhanced import sync_memory_add_to_vectors
+
+            sync_memory_add_to_vectors(content, target=target)
+        except Exception:
+            logger.debug("Vector memory mirror skipped", exc_info=True)
+
         return self._success_response(target, "Entry added.")
 
     def replace(self, target: str, old_text: str, new_content: str) -> Dict[str, Any]:

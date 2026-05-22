@@ -1,0 +1,116 @@
+# Luminara Desktop — signed Electron builds on version tags
+
+name: Release Desktop
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+          - os: macos-latest
+            platform: mac
+          - os: ubuntu-latest
+            platform: linux
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4bc2c6e2e8d431596c1  # v5
+        with:
+          python-version: "3.11"
+
+      - name: Pre-release gates
+        run: |
+          python scripts/check_branding.py
+          python -m pytest tests/test_desktop_diagnostics_redaction.py -q --tb=short -o "addopts="
+          test -f build-resources/icons/icon.ico
+          test "$(head -c 4 build-resources/icons/icon.ico | od -An -tx1 | tr -d ' \n')" = "00000100"
+          TAG="${GITHUB_REF_NAME}"
+          VER="$(node -p "require('./apps/desktop/package.json').version")"
+          test "$TAG" = "v${VER}" || { echo "Tag $TAG must match package.json v${VER}"; exit 1; }
+
+      - name: Generate build assets
+        run: python scripts/generate_build_assets.py
+
+      - name: Download Ollama sidecar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/package_ollama_sidecar.ps1
+
+      - name: Decode Windows signing cert
+        if: runner.os == 'Windows' && env.WIN_CSC_BASE64 != ''
+        shell: bash
+        env:
+          WIN_CSC_BASE64: ${{ secrets.WIN_CSC_BASE64 }}
+        run: |
+          echo "$WIN_CSC_BASE64" | base64 -d > "$RUNNER_TEMP/luminara.pfx"
+          echo "CODESIGN_CERT_FILE=$RUNNER_TEMP/luminara.pfx" >> "$GITHUB_ENV"
+
+      - name: Build installers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CODESIGN_CERT_FILE: ${{ env.CODESIGN_CERT_FILE }}
+          CODESIGN_CERT_PASSWORD: ${{ secrets.CODESIGN_CERT_PASSWORD }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          export SKIP_ELECTRON_BUILDER=1
+          bash scripts/build_all.sh "${{ matrix.platform }}"
+          cd apps/desktop
+          case "${{ matrix.platform }}" in
+            win) npx electron-builder --win --publish always -c electron-builder.yml ;;
+            mac) npx electron-builder --mac --publish always -c electron-builder.yml ;;
+            linux) npx electron-builder --linux --publish always -c electron-builder.yml ;;
+          esac
+
+      - name: Post-build checks
+        shell: bash
+        run: bash scripts/post_build_checks.sh apps/desktop/dist/installers
+
+      - name: Verify Windows signature
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path apps/desktop/dist/installers -Recurse -Filter "Luminara*.exe" | Select-Object -First 1
+          if ($exe) {
+            signtool verify /pa /v $exe.FullName
+          }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@b5a82098e73c7d0eeca716c0d7bfcb6902c432b2  # v4
+        with:
+          name: luminara-${{ matrix.os }}
+          path: apps/desktop/dist/installers/**
+          if-no-files-found: warn

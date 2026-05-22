@@ -789,6 +789,26 @@ platform_toolsets:
 #     env:
 #       GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_..."
 #
+#   # Ghost CMS — 47 MCP tools (posts, members, tiers, webhooks, …)
+#   # Requires GHOST_URL + GHOST_ADMIN_API_KEY in ~/.luminara/.env
+#   # Quick add: hermes mcp add ghost-cms --preset ghost-cms
+#   ghost-cms:
+#     command: npx
+#     args: ["-y", "@antoinefamibelle/ghost-mcp"]
+#     env:
+#       GHOST_API_URL: "${GHOST_URL}"
+#       GHOST_ADMIN_API_KEY: "${GHOST_ADMIN_API_KEY}"
+#       GHOST_API_VERSION: "v5.0"
+#     timeout: 120
+#     connect_timeout: 60
+#     supports_parallel_tool_calls: true
+#
+#   # Optional HTTP/SSE only if you host a remote MCP wrapper (not the default npm package):
+#   # ghost-cms-remote:
+#   #   url: https://your-vps.example.com/mcp
+#   #   headers:
+#   #     Authorization: "Bearer ${GHOST_MCP_HTTP_TOKEN}"
+#
 # Sampling (server-initiated LLM requests) — enabled by default.
 # Per-server config under the 'sampling' key:
 #   analysis:

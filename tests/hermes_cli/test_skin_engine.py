@@ -22,7 +22,7 @@ class TestSkinConfig:
     def test_default_skin_has_required_fields(self):
         from hermes_cli.skin_engine import load_skin
         skin = load_skin("default")
-        assert skin.name == "default"
+        assert skin.name == "luminara"
         assert skin.tool_prefix == "┊"
         assert "banner_title" in skin.colors
         assert "banner_border" in skin.colors
@@ -37,7 +37,7 @@ class TestSkinConfig:
     def test_get_branding_with_fallback(self):
         from hermes_cli.skin_engine import load_skin
         skin = load_skin("default")
-        assert skin.get_branding("agent_name") == "Hermes Agent"
+        assert skin.get_branding("agent_name") == "Luminara Digital"
         assert skin.get_branding("nonexistent", "fallback") == "fallback"
 
     def test_get_spinner_wings_empty_for_default(self):
@@ -47,6 +47,23 @@ class TestSkinConfig:
 
 
 class TestBuiltinSkins:
+    def test_luminara_skin_loads(self):
+        from hermes_cli.skin_engine import load_skin
+        skin = load_skin("luminara")
+        assert skin.name == "luminara"
+        assert skin.tool_prefix == "┊"
+        assert skin.get_color("banner_title") == "#FFD700"
+        assert skin.get_color("response_border") == "#FFD700"
+        assert skin.get_branding("agent_name") == "Luminara Digital"
+        assert skin.get_branding("tagline") == "AI for agency growth"
+        assert skin.get_branding("banner_text") == "Luminara Agent"
+        assert skin.get_branding("response_label") == " ✨ Luminara "
+        assert skin.get_spinner_wings() == []
+
+    def test_opencore_skin_alias_loads_luminara(self):
+        from hermes_cli.skin_engine import load_skin
+        assert load_skin("opencore").name == "luminara"
+
     def test_ares_skin_loads(self):
         from hermes_cli.skin_engine import load_skin
         skin = load_skin("ares")
@@ -100,10 +117,10 @@ class TestBuiltinSkins:
         assert skin.get_color("banner_text") == "#2C1810"
         assert skin.get_color("completion_menu_bg") == "#F5EFE0"
 
-    def test_unknown_skin_falls_back_to_default(self):
+    def test_unknown_skin_falls_back_to_luminara(self):
         from hermes_cli.skin_engine import load_skin
         skin = load_skin("nonexistent_skin_xyz")
-        assert skin.name == "default"
+        assert skin.name == "luminara"
 
     def test_all_builtin_skins_have_complete_colors(self):
         from hermes_cli.skin_engine import _BUILTIN_SKINS, _build_skin_config
@@ -126,12 +143,13 @@ class TestSkinManagement:
     def test_get_active_skin_defaults(self):
         from hermes_cli.skin_engine import get_active_skin
         skin = get_active_skin()
-        assert skin.name == "default"
+        assert skin.name == "luminara"
 
     def test_list_skins_includes_builtins(self):
         from hermes_cli.skin_engine import list_skins
         skins = list_skins()
         names = [s["name"] for s in skins]
+        assert "luminara" in names
         assert "default" in names
         assert "ares" in names
         assert "mono" in names
@@ -150,25 +168,25 @@ class TestSkinManagement:
     def test_init_skin_from_empty_config(self):
         from hermes_cli.skin_engine import init_skin_from_config, get_active_skin_name
         init_skin_from_config({})
-        assert get_active_skin_name() == "default"
+        assert get_active_skin_name() == "luminara"
 
     def test_init_skin_from_null_display(self):
-        """display: null should fall back to default, not crash."""
+        """display: null should fall back to opencore, not crash."""
         from hermes_cli.skin_engine import init_skin_from_config, get_active_skin_name
         init_skin_from_config({"display": None})
-        assert get_active_skin_name() == "default"
+        assert get_active_skin_name() == "luminara"
 
     def test_init_skin_from_non_dict_display(self):
-        """display: <non-dict> should fall back to default."""
+        """display: <non-dict> should fall back to opencore."""
         from hermes_cli.skin_engine import init_skin_from_config, get_active_skin_name
         init_skin_from_config({"display": "invalid"})
-        assert get_active_skin_name() == "default"
+        assert get_active_skin_name() == "luminara"
 
         init_skin_from_config({"display": 42})
-        assert get_active_skin_name() == "default"
+        assert get_active_skin_name() == "luminara"
 
         init_skin_from_config({"display": []})
-        assert get_active_skin_name() == "default"
+        assert get_active_skin_name() == "luminara"
 
 
 class TestUserSkins:
@@ -225,7 +243,7 @@ class TestUserSkins:
 
         assert skin.name == "broken"
         assert skin.get_color("banner_title") == "#FFD700"
-        assert skin.get_branding("agent_name") == "Hermes Agent"
+        assert skin.get_branding("agent_name") == "Luminara Digital"
         assert skin.spinner.get("waiting_faces", []) == []
         assert skin.tool_emojis == {}
         assert skin.tool_prefix == "!"

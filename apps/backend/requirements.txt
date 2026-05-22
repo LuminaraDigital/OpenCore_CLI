@@ -1,0 +1,8 @@
+# Luminara Desktop backend — PyInstaller packaging environment.
+# Install from repository root:
+#   pip install -r apps/backend/requirements.txt
+#
+# Then run: bash scripts/build_backend.sh
+
+-e ../..[desktop-backend,business-dna,connectors,employees]
+pyinstaller>=6.11,<7

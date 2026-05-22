@@ -375,7 +375,8 @@ def get_latest_release_tag(repo_dir: Optional[Path] = None) -> Optional[tuple]:
 
 def format_banner_version_label() -> str:
     """Return the version label shown in the startup banner title."""
-    base = f"Hermes Agent v{VERSION} ({RELEASE_DATE})"
+    agent = _skin_branding("agent_name", "Luminara")
+    base = f"{agent} v{VERSION} ({RELEASE_DATE})"
     state = get_git_banner_state()
     if not state:
         return base
@@ -512,7 +513,24 @@ def build_welcome_banner(console: Console, model: str, cwd: str,
     if len(model_short) > 28:
         model_short = model_short[:25] + "..."
     ctx_str = f" [dim {dim}]·[/] [dim {dim}]{_format_context_length(context_length)} context[/]" if context_length else ""
-    left_lines.append(f"[{accent}]{model_short}[/]{ctx_str} [dim {dim}]·[/] [dim {dim}]Nous Research[/]")
+    if os.environ.get("HERMES_OPENCORE_CLI"):
+        left_lines.append(
+            f"[{accent}]{model_short}[/]{ctx_str} [dim {dim}]·[/] "
+            f"[dim {dim}]⚡ Luminara Agent — Luminara Digital[/]"
+        )
+    else:
+        _tagline = _skin_branding("tagline", "")
+        _banner_text = _skin_branding("banner_text", "") or _skin_branding("agent_name", "")
+        if _tagline and _banner_text and getattr(_bskin, "name", "default") != "default":
+            left_lines.append(
+                f"[{accent}]{model_short}[/]{ctx_str} [dim {dim}]·[/] "
+                f"[dim {dim}]⚡ {_banner_text} — {_tagline}[/]"
+            )
+        else:
+            _tag = _skin_branding("tagline", "") or "Luminara Digital"
+            left_lines.append(
+                f"[{accent}]{model_short}[/]{ctx_str} [dim {dim}]·[/] [dim {dim}]{_tag}[/]"
+            )
 
     if os.getenv("HERMES_YOLO_MODE"):
         left_lines.append(f"[bold red]⚠ YOLO mode[/] [dim {dim}]— all approval prompts bypassed[/]")

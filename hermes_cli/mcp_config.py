@@ -37,6 +37,18 @@ _MCP_PRESETS: Dict[str, Dict[str, Any]] = {
         "command": "codex",
         "args": ["mcp-server"],
     },
+    "ghost-cms": {
+        "command": "npx",
+        "args": ["-y", "@antoinefamibelle/ghost-mcp"],
+        "env": {
+            "GHOST_API_URL": "${GHOST_URL}",
+            "GHOST_ADMIN_API_KEY": "${GHOST_ADMIN_API_KEY}",
+            "GHOST_API_VERSION": "v5.0",
+        },
+        "timeout": 120,
+        "connect_timeout": 60,
+        "supports_parallel_tool_calls": True,
+    },
 }
 
 
@@ -158,6 +170,17 @@ def _apply_mcp_preset(
         server_config["command"] = command
     if cmd_args:
         server_config["args"] = cmd_args
+    for key in (
+        "env",
+        "headers",
+        "timeout",
+        "connect_timeout",
+        "supports_parallel_tool_calls",
+        "tools",
+        "sampling",
+    ):
+        if key in preset and key not in server_config:
+            server_config[key] = preset[key]
 
     return url, command, cmd_args, True
 

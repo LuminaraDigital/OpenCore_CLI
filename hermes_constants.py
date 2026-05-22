@@ -15,26 +15,28 @@ _profile_fallback_warned: bool = False
 
 
 def _default_home_path() -> Path:
-    """Default install location when neither OPENCORE_HOME nor HERMES_HOME is set."""
-    return Path.home() / ".opencore"
+    """Default install location when no home env var is set."""
+    return Path.home() / ".luminara"
 
 
 def _home_from_env() -> str:
-    """Return OPENCORE_HOME or HERMES_HOME when set (stripped), else empty."""
+    """Return LUMINARA_HOME, OPENCORE_HOME, or HERMES_HOME when set (stripped), else empty."""
     return (
-        os.environ.get("OPENCORE_HOME", "").strip()
+        os.environ.get("LUMINARA_HOME", "").strip()
+        or os.environ.get("OPENCORE_HOME", "").strip()
         or os.environ.get("HERMES_HOME", "").strip()
     )
 
 
 def get_hermes_home() -> Path:
-    """Return the Hermes/OpenCore home directory (default: ~/.opencore).
+    """Return the Luminara agent home directory (default: ~/.luminara).
 
     Resolution order:
 
-    1. ``OPENCORE_HOME`` — OpenCore installs
-    2. ``HERMES_HOME`` — existing Hermes installs / migration
-    3. ``~/.opencore`` — new installs
+    1. ``LUMINARA_HOME`` — Luminara installs
+    2. ``OPENCORE_HOME`` — legacy OpenCore installs (migration)
+    3. ``HERMES_HOME`` — legacy Hermes installs (migration)
+    4. ``~/.luminara`` — new installs
 
     This is the single source of truth — all other copies should import this.
 
@@ -81,12 +83,12 @@ def get_hermes_home() -> Path:
             except ValueError:
                 fallback_display = str(fallback)
             msg = (
-                f"[HERMES_HOME fallback] OPENCORE_HOME/HERMES_HOME is unset but "
+                f"[Luminara home fallback] LUMINARA_HOME is unset but "
                 f"active profile is {active!r}. Falling back to {fallback_display}, "
                 f"which is the DEFAULT profile — not {active!r}. Any data this "
                 f"process writes will land in the wrong profile. The "
-                f"subprocess spawner should pass OPENCORE_HOME or HERMES_HOME "
-                f"explicitly (see issue #18594)."
+                f"subprocess spawner should pass LUMINARA_HOME explicitly "
+                f"(see issue #18594)."
             )
             try:
                 sys.stderr.write(msg + "\n")
@@ -100,10 +102,11 @@ def get_hermes_home() -> Path:
 def get_default_hermes_root() -> Path:
     """Return the root Hermes/OpenCore directory for profile-level operations.
 
-    In standard deployments this is ``~/.opencore`` (or ``~/.hermes`` when
-    ``HERMES_HOME`` points at a legacy install).
+    In standard deployments this is ``~/.luminara`` (or legacy ``~/.opencore`` /
+    ``~/.hermes`` when those env vars point at older installs).
 
-    In Docker or custom deployments where ``OPENCORE_HOME`` / ``HERMES_HOME``
+    In Docker or custom deployments where ``LUMINARA_HOME`` / ``OPENCORE_HOME`` /
+    ``HERMES_HOME``
     points outside the default directory (e.g. ``/opt/data``), returns that
     path directly — that IS the root.
 
@@ -115,12 +118,13 @@ def get_default_hermes_root() -> Path:
     Import-safe — no dependencies beyond stdlib.
     """
     native_home = _default_home_path()
-    legacy_native = Path.home() / ".hermes"
+    legacy_native_opencore = Path.home() / ".opencore"
+    legacy_native_hermes = Path.home() / ".hermes"
     env_home = _home_from_env()
     if not env_home:
         return native_home
     env_path = Path(env_home)
-    for root in (native_home, legacy_native):
+    for root in (native_home, legacy_native_opencore, legacy_native_hermes):
         try:
             env_path.resolve().relative_to(root.resolve())
             # Home env is under the standard or legacy default root
@@ -179,8 +183,8 @@ def display_hermes_home() -> str:
 
     Uses ``~/`` shorthand for readability::
 
-        default:  ``~/.opencore`` (or legacy ``~/.hermes`` via env)
-        profile:  ``~/.opencore/profiles/coder``
+        default:  ``~/.luminara`` (or legacy paths via env)
+        profile:  ``~/.luminara/profiles/coder``
         custom:   ``/opt/hermes-custom``
 
     Use this in **user-facing** print/log messages instead of hardcoding
@@ -211,7 +215,11 @@ def get_subprocess_home() -> str | None:
     Activation is directory-based: if the ``home/`` subdirectory doesn't
     exist, returns ``None`` and behavior is unchanged.
     """
-    hermes_home = os.getenv("OPENCORE_HOME") or os.getenv("HERMES_HOME")
+    hermes_home = (
+        os.getenv("LUMINARA_HOME")
+        or os.getenv("OPENCORE_HOME")
+        or os.getenv("HERMES_HOME")
+    )
     if not hermes_home:
         return None
     profile_home = os.path.join(hermes_home, "home")

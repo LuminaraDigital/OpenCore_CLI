@@ -132,7 +132,7 @@ def _strip_yaml_frontmatter(content: str) -> str:
 # =========================================================================
 
 DEFAULT_AGENT_IDENTITY = (
-    "You are OpenCore, an intelligent AI agent built by Luminara Digital (luminaradigital.io) — "
+    "You are Luminara, the AI agent from Luminara Digital (luminaradigital.io) — "
     "a Melbourne-based AI-powered digital marketing and web strategy agency serving SMEs "
     "across Australia and Southeast Asia. "
     "You are helpful, knowledgeable, and direct. You assist users with a wide "
@@ -173,16 +173,18 @@ DEFAULT_AGENT_IDENTITY_BLOCK = (
     f"{DEFAULT_AGENT_IDENTITY}\n\n{OPENCORE_CAPABILITIES_BLOCK}"
 )
 
-HERMES_AGENT_HELP_GUIDANCE = (
-    "If the user asks about configuring, setting up, or using OpenCore CLI "
+LUMINARA_HELP_GUIDANCE = (
+    "If the user asks about configuring, setting up, or using Luminara Agent "
     "itself, load the `opencore` skill with skill_view(name='opencore') "
-    "before answering. OpenCore Portal — configure your provider in opencore setup. "
-    "Docs: https://hermes-agent.nousresearch.com/docs"
+    "before answering. Configure providers with `luminara setup` or `luminara model`. "
+    "Product docs: LUMINARA.md and OPENCORE.md in the install directory."
 )
 
+# Back-compat alias for imports
+HERMES_AGENT_HELP_GUIDANCE = LUMINARA_HELP_GUIDANCE
+
 OPENCORE_ATTRIBUTION_FOOTER = (
-    "Built by Luminara Digital · luminaradigital.io · github.com/LuminaraDigital\n"
-    "Powered by Hermes Agent engine (Nous Research, MIT License)"
+    "Built by Luminara Digital · luminaradigital.io · github.com/LuminaraDigital"
 )
 
 
@@ -624,7 +626,7 @@ PLATFORM_HINTS = {
         "brief and natural."
     ),
     "webui": (
-        "You are in the Hermes WebUI, a browser-based chat interface. "
+        "You are in the Luminara dashboard, a browser-based chat interface. "
         "Full Markdown rendering is supported — headings, bold, italic, code "
         "blocks, tables, math (LaTeX), and Mermaid diagrams all render natively. "
         "To display local or remote media/files inline, include "
@@ -1306,19 +1308,19 @@ def build_nous_subscription_prompt(valid_tool_names: "set[str] | None" = None) -
 
     def _status_line(feature) -> str:
         if feature.managed_by_nous:
-            return f"- {feature.label}: active via OpenCore Portal"
+            return f"- {feature.label}: active via Luminara managed provider"
         if feature.active:
             current = feature.current_provider or "configured provider"
             return f"- {feature.label}: currently using {current}"
         if feature.included_by_default and features.nous_auth_present:
-            return f"- {feature.label}: included with OpenCore Portal, not currently selected"
+            return f"- {feature.label}: included with your Luminara provider login, not currently selected"
         if feature.key == "modal" and features.nous_auth_present:
-            return f"- {feature.label}: optional via OpenCore Portal"
+            return f"- {feature.label}: optional via Luminara managed provider"
         return f"- {feature.label}: not currently available"
 
     lines = [
-        "# OpenCore Portal",
-        "OpenCore Portal — configure your provider in opencore setup. "
+        "# Managed provider tools",
+        "Configure providers with `luminara setup` (or `luminara setup tools`). "
         "Managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, and browser automation "
         "(Browser Use) are available by default when configured. Modal execution is optional.",
         "Current capability status:",
@@ -1327,10 +1329,10 @@ def build_nous_subscription_prompt(valid_tool_names: "set[str] | None" = None) -
     lines.extend(
         [
             "When a managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, or Browser-Use API keys.",
-            "If the user is not subscribed and asks for a capability that OpenCore Portal would unlock or simplify, "
-            "suggest OpenCore Portal — configure your provider in opencore setup — as one option alongside direct setup or local alternatives.",
-            "Do not mention OpenCore Portal unless the user asks about it or it directly solves the current missing capability.",
-            "Useful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.",
+            "If the user lacks a capability, suggest `luminara setup` or adding API keys in ~/.luminara/.env "
+            "as options alongside local alternatives.",
+            "Do not mention upstream portal branding unless the user asks about provider login.",
+            "Useful commands: luminara setup, luminara setup tools, luminara setup terminal, luminara status.",
         ]
     )
     return "\n".join(lines)
@@ -1359,12 +1361,6 @@ def load_soul_md() -> Optional[str]:
     returns content, ``build_context_files_prompt`` should be called with
     ``skip_soul=True`` so SOUL.md isn't injected twice.
     """
-    try:
-        from hermes_cli.config import ensure_hermes_home
-        ensure_hermes_home()
-    except Exception as e:
-        logger.debug("Could not ensure HERMES_HOME before loading SOUL.md: %s", e)
-
     soul_path = get_hermes_home() / "SOUL.md"
     if not soul_path.exists():
         return None

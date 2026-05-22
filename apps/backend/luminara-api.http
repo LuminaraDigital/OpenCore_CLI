@@ -1,0 +1,134 @@
+# Luminara Desktop API — HTTPie / REST Client collection
+# Base URL (Electron local backend)
+@baseUrl = http://127.0.0.1:8742
+@profileId = your-profile-id-here
+
+### 1. Basic health
+GET {{baseUrl}}/health
+
+### 2. Full health (Ollama, Qdrant, Hermes, scheduler)
+GET {{baseUrl}}/health/full
+
+### 3. First-run bootstrap
+POST {{baseUrl}}/setup/bootstrap
+Content-Type: application/json
+
+{
+  "force": false
+}
+
+### 4. Setup completion status (0–100%)
+GET {{baseUrl}}/setup/status
+
+### 5. Save Business DNA profile
+POST {{baseUrl}}/business-dna/save
+Content-Type: application/json
+
+{
+  "profile_id": "{{profileId}}",
+  "data": {
+    "business_name": "Acme Plumbing",
+    "website": "https://acmeplumbing.example",
+    "industry": "Home services",
+    "primary_goal": "Lead Generation"
+  }
+}
+
+### 6. List pending approvals
+GET {{baseUrl}}/approvals
+
+### 7. Approve an action (replace {approval_id})
+POST {{baseUrl}}/approvals/REPLACE_APPROVAL_ID/approve
+
+### 8. Trigger ICP research for a profile
+POST {{baseUrl}}/leads/research-icp
+Content-Type: application/json
+
+{
+  "profile_id": "{{profileId}}"
+}
+
+### 9. Connector status
+GET {{baseUrl}}/connectors/status?profile_id={{profileId}}
+
+### 10. Run weekly intelligence report
+POST {{baseUrl}}/intelligence/run-weekly?profile_id={{profileId}}
+
+###
+# --- Additional useful endpoints ---
+
+### Pull Ollama model
+POST {{baseUrl}}/setup/pull-model
+Content-Type: application/json
+
+{
+  "model": "luminara-brain-fast"
+}
+
+### ICP summary text
+GET {{baseUrl}}/business-dna/{{profileId}}/icp-summary
+
+### Reject approval
+POST {{baseUrl}}/approvals/REPLACE_APPROVAL_ID/reject
+Content-Type: application/json
+
+{
+  "reason": "Not ready to send"
+}
+
+### Lead pipeline summary
+GET {{baseUrl}}/leads/pipeline?profile_id={{profileId}}
+
+### Batch ICP research (async job)
+POST {{baseUrl}}/leads/batch-research
+Content-Type: application/json
+
+{
+  "profile_id": "{{profileId}}",
+  "batch_size": 20
+}
+
+### Research job status
+GET {{baseUrl}}/leads/research-status/REPLACE_JOB_ID
+
+### Personalise cold email for one lead
+POST {{baseUrl}}/leads/REPLACE_LEAD_ID/personalise-email
+Content-Type: application/json
+
+{
+  "context": ""
+}
+
+### Score conversation
+POST {{baseUrl}}/leads/REPLACE_LEAD_ID/score
+Content-Type: application/json
+
+{
+  "transcript": "What's your pricing for a 3-location practice?"
+}
+
+### Generate follow-up sequence
+POST {{baseUrl}}/leads/REPLACE_LEAD_ID/generate-sequence
+
+### Bulk approve drafted emails
+POST {{baseUrl}}/leads/bulk-approve-emails
+Content-Type: application/json
+
+{
+  "profile_id": "{{profileId}}"
+}
+
+### Manual report generation
+POST {{baseUrl}}/reports/generate
+Content-Type: application/json
+
+{
+  "profile_id": "{{profileId}}",
+  "report_type": "weekly_intel"
+}
+
+### System diagnostic
+GET {{baseUrl}}/diagnostics/health-check
+
+### Repair Ollama + Hermes runtime
+POST {{baseUrl}}/diagnostics/repair-runtime

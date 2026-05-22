@@ -1,0 +1,32 @@
+# Portable outreach sequence — copy to ~/.hermes/sequences/ or ~/.luminara/sequences/
+id: example-trades
+name: Example trades (YAML)
+description: Power-user template with {{placeholders}} and send-day gating.
+industry_tags: [trades, hvac, plumbing]
+send_days: mon,tue,wed,thu,fri
+
+initial_subjects:
+  - "{{business_name}} — quick idea for more booked jobs"
+  - "Noticed {{business_name}} in {{location}}"
+
+follow_ups:
+  - day_offset: 3
+    angle: value_add
+    subject: "One pattern we're seeing with {{industry}} crews"
+    body: |
+      Following up — many {{industry}} owners get strong reviews but the site
+      doesn't make booking obvious. Happy to share a 2-minute checklist.
+  - day_offset: 7
+    angle: social_proof
+    subject: "How a similar {{industry}} business fixed this"
+    body: "We recently helped a team in {{location}} turn reviews into more booked calls."
+  - day_offset: 14
+    angle: breakup
+    subject: "Closing the loop — {{business_name}}"
+    body: "I'll leave you alone after this — reply interested if timing improves."
+
+warm_follow_ups:
+  - day_offset: 2
+    angle: warm_follow
+    subject: "Thanks for opening — {{business_name}}"
+    body: "Saw you had a chance to read my note — worth a quick 15-minute call this week?"

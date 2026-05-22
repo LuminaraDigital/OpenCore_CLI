@@ -1,0 +1,1 @@
+"""Luminara Desktop FastAPI application."""

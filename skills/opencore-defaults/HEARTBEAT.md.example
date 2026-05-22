@@ -11,7 +11,8 @@ Supported schedule phrases:
 
 - `every 4 hours`
 - `daily at 08:00` (or `daily at 9am`)
-- `every monday at 09:00`
+- `every monday at 09:00` (or `every monday at 7am`)
+- `first tuesday of month at 9am`
 - Standard cron: `0 9 * * *`
 - Intervals: `every 30m`, `every 2h`
 
@@ -59,5 +60,38 @@ Supported schedule phrases:
   run_all_memory_compression from agent.memory_compressor and
   report the stats dict in one line.
 - Notify:
+- Enabled: false
+-->
+
+<!--
+## ghost-weekly-seo-post
+- Schedule: every monday at 7am
+- Description: Research a trending SME pain point in AU/SEA, write a 1200-word SEO article targeting a long-tail keyword, publish to Ghost with tags seo, agency, australia.
+- Notify: telegram:YOUR_CHAT_ID
+- Enabled: false
+-->
+
+<!--
+## ghost-case-study-monthly
+- Schedule: first tuesday of month at 9am
+- Description: Draft and publish a client case study to Ghost CMS. Pull from MEMORY.md for recent client wins. Format with results metrics. Set visibility to public.
+- Notify: telegram:YOUR_CHAT_ID
+- Enabled: false
+-->
+
+<!--
+## ghost-newsletter-digest
+- Schedule: every thursday at 10am
+- Description: Compile this week's published Ghost posts into a newsletter. Send via Ghost Admin API to all free members. Subject line should reference AU/SEA digital marketing trends.
+- Notify: telegram:YOUR_CHAT_ID
+- Enabled: false
+-->
+
+<!--
+## ghost-weekly-mrr-report
+- Schedule: every monday at 8am
+- Description: Run ghost_monetisation weekly_report for Ghost MRR, paid members, and 7-day churn. Post summary to Notify channel.
+- Notify: telegram:YOUR_CHAT_ID
+- Skills: ghost-monetisation
 - Enabled: false
 -->

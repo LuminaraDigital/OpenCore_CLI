@@ -78,11 +78,28 @@ def _guard_agent_created_enabled() -> bool:
 def _security_scan_skill(skill_dir: Path) -> Optional[str]:
     """Scan a skill directory after write. Returns error string if blocked, else None.
 
-    No-op when skills.guard_agent_created is disabled (the default).
+    Always runs the OpenCore SKILL.md scanner. Optionally runs the broader
+    skills_guard directory scan when ``skills.guard_agent_created`` is enabled.
     """
-    if not _GUARD_AVAILABLE:
-        return None
-    if not _guard_agent_created_enabled():
+    try:
+        from agent.skill_scanner import (
+            evaluate_install,
+            format_report,
+            log_scan_result,
+            scan_skill_directory,
+        )
+
+        md_result = scan_skill_directory(skill_dir, skill_dir.name)
+        log_scan_result(md_result, context="skill_manage")
+        allowed, reason = evaluate_install(md_result, force=False)
+        if allowed is False or allowed is None:
+            report = format_report(md_result)
+            logger.warning("Agent-created skill blocked (SKILL.md scan): %s", reason)
+            return f"Security scan blocked this skill ({reason}):\n{report}"
+    except Exception as e:
+        logger.warning("SKILL.md security scan failed for %s: %s", skill_dir, e, exc_info=True)
+
+    if not _GUARD_AVAILABLE or not _guard_agent_created_enabled():
         return None
     try:
         result = scan_skill(skill_dir, source="agent-created")
@@ -91,9 +108,6 @@ def _security_scan_skill(skill_dir: Path) -> Optional[str]:
             report = format_scan_report(result)
             return f"Security scan blocked this skill ({reason}):\n{report}"
         if allowed is None:
-            # "ask" verdict — for agent-created skills this means dangerous
-            # findings were detected.  Surface as an error so the agent can
-            # retry with the flagged content removed.
             report = format_scan_report(result)
             logger.warning("Agent-created skill blocked (dangerous findings): %s", reason)
             return f"Security scan blocked this skill ({reason}):\n{report}"

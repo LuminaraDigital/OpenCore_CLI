@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opencore-cli"
-version = "0.14.0"
-description = "OpenCore CLI — AI agent platform by Luminara Digital (fork of Hermes Agent, MIT). Blockchain, Web3, marketing, e-commerce, and multi-platform automation."
+version = "0.1.0"
+description = "Luminara Agent — AI for agency growth by Luminara Digital"
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "Babatundji Williams-Fulwood", email = "info@luminara.digital" }]
+authors = [{ name = "Luminara Digital", email = "hello@luminaradigital.io" }]
 license = { text = "MIT" }
 dependencies = [
   # Core — every direct dep is exact-pinned to ==X.Y.Z (no ranges).
@@ -68,8 +68,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/LuminaraDigital/OpenCore_CLI"
+Homepage = "https://luminaradigital.io"
 Repository = "https://github.com/LuminaraDigital/OpenCore_CLI"
+Issues = "https://github.com/LuminaraDigital/OpenCore_CLI/issues"
 
 [project.optional-dependencies]
 # Native Anthropic provider — only needed when provider=anthropic (not via
@@ -119,8 +120,15 @@ computer-use = ["mcp==1.26.0"]
 acp = ["agent-client-protocol==0.9.0"]
 # Paperclip multi-agent orchestration uses the Node adapter (no PyPI package):
 #   npm install -g @nousresearch/hermes-paperclip-adapter
-# See skills/opencore-employees/SKILL.md. This extra is a marker for docs/packagers.
-employees = []
+# Vector memory for employee / ReMe-style retrieval (see agent/memory_enhanced.py).
+employees = ["sentence-transformers>=2.7,<3"]
+connectors = [
+  "google-analytics-data>=0.18,<1",
+  "google-ads>=25,<27",
+  "google-api-python-client>=2.120,<3",
+  "google-auth>=2.29,<3",
+  "google-auth-oauthlib>=1.2,<2",
+]
 # mistral: extra REMOVED 2026-05-12 — `mistralai` PyPI project quarantined
 # after malicious 2.4.6 release (Mini Shai-Hulud worm). Every version of
 # `mistralai` returns 404 on PyPI right now, so any pin we'd write is
@@ -185,74 +193,45 @@ web = ["fastapi==0.133.1", "uvicorn[standard]==0.41.0"]
 #   pip install opencore-cli[agency]      # preset: marketing + ecommerce + webdev
 #   pip install opencore-cli[web3-full]   # preset: blockchain + ton + telegram
 #   pip install opencore-cli[opencore-all] # all capability groups below
-blockchain = [
-  "web3==7.12.0",
-  "eth-account==0.13.7",
-  "solana==0.36.6",
+blockchain = ["web3>=6.0,<7", "eth-account>=0.10,<1", "solana>=0.32,<1", "base-eth>=0.1,<1"]
+ton = ["tonsdk>=1.0,<2", "pytoniq>=0.1,<1", "pytoniq-core>=0.1,<1", "tonapi-sdk>=1.0,<2"]
+telegram = ["python-telegram-bot>=20.0,<22", "aiogram>=3.0,<4", "aiohttp>=3.9,<4"]
+marketing = ["google-ads>=24.0,<26", "google-analytics-data>=0.18,<1", "facebook-business>=19.0,<21", "pytrends>=4.9,<5"]
+ecommerce = ["ShopifyAPI>=12.0,<14", "stripe>=7.0,<9", "etsy-python-api>=0.1,<1"]
+webdev = ["fastapi>=0.110,<1", "uvicorn>=0.29,<1", "playwright>=1.40,<2", "beautifulsoup4>=4.12,<5", "httpx>=0.27,<1"]
+ai-agents = ["langchain>=0.2,<1", "langgraph>=0.1,<1", "mcp>=1.0,<2"]
+models-fast = ["groq>=0.9,<1", "ollama>=0.2,<1", "openai>=1.30,<2"]
+data = ["pandas>=2.0,<3", "numpy>=1.26,<2", "psycopg2-binary>=2.9,<3", "supabase>=2.0,<3"]
+business-dna = ["qdrant-client>=1.12,<2"]
+desktop-backend = [
+  "fastapi>=0.115.0,<1",
+  "uvicorn[standard]>=0.32.0,<1",
+  "sqlalchemy>=2.0.36,<3",
+  "apscheduler>=3.10.4,<4",
+  "python-multipart>=0.0.18,<1",
+  "beautifulsoup4>=4.12,<5",
+  "requests>=2.31,<3",
+  "keyring>=25.0,<26",
+  "google-analytics-data>=0.18,<1",
+  "google-auth>=2.36,<3",
+  "google-api-python-client>=2.150,<3",
+  "swarms>=8.6.0,<13",
 ]
-ton = [
-  "tonsdk==1.0.15",
-  "pytoniq==0.1.40",
-  "pytoniq-core==0.1.40",
+# OpenManus-RL fine-tuning pipeline (SFT + GRPO + export). GPU recommended.
+luminara-training = [
+  "datasets>=3.0.0,<4",
+  "transformers>=4.46.0,<5",
+  "trl>=0.12.0,<1",
+  "accelerate>=1.0.0,<2",
+  "torch>=2.4.0,<3",
+  "peft>=0.13.0,<1",
+  "huggingface-hub>=0.26.0,<1",
 ]
-telegram = [
-  "python-telegram-bot[webhooks]==22.6",
-  "aiogram==3.20.0",
-  "pyTelegramBotAPI==4.26.0",
-]
-marketing = [
-  "google-ads==25.1.0",
-  "google-analytics-data==0.18.18",
-  "facebook-business==22.0.5",
-  "pytrends==4.9.2",
-]
-ecommerce = [
-  "ShopifyAPI==12.7.0",
-  "stripe==12.1.0",
-  "WooCommerce==3.0.0",
-]
-webdev = [
-  "fastapi==0.133.1",
-  "uvicorn[standard]==0.41.0",
-  "playwright==1.51.0",
-  "beautifulsoup4==4.13.4",
-]
-models-fast = [
-  "groq==0.29.0",
-  "ollama==0.4.8",
-]
-ai-agents = [
-  "langchain==0.3.25",
-  "langgraph==0.4.1",
-  "anthropic==0.86.0",
-  "mcp==1.26.0",
-]
-data = [
-  "pandas==2.2.3",
-  "numpy==2.2.5",
-  "psycopg2-binary==2.9.10",
-  "supabase==2.15.1",
-]
-agency = [
-  "opencore-cli[marketing]",
-  "opencore-cli[ecommerce]",
-  "opencore-cli[webdev]",
-]
-web3-full = [
-  "opencore-cli[blockchain]",
-  "opencore-cli[ton]",
-  "opencore-cli[telegram]",
-]
+# Preset bundles
+agency = ["opencore-cli[marketing,ecommerce,webdev]"]
+web3-full = ["opencore-cli[blockchain,ton,telegram]"]
 opencore-all = [
-  "opencore-cli[blockchain]",
-  "opencore-cli[ton]",
-  "opencore-cli[telegram]",
-  "opencore-cli[marketing]",
-  "opencore-cli[ecommerce]",
-  "opencore-cli[webdev]",
-  "opencore-cli[models-fast]",
-  "opencore-cli[ai-agents]",
-  "opencore-cli[data]",
+  "opencore-cli[blockchain,ton,telegram,marketing,ecommerce,webdev,ai-agents,models-fast,data,employees]",
 ]
 
 all = [
@@ -292,6 +271,7 @@ all = [
 ]
 
 [project.scripts]
+luminara = "hermes_cli.main:main"
 hermes = "hermes_cli.main:main"
 opencore = "hermes_cli.main:main"
 hermes-agent = "run_agent:main"
@@ -300,12 +280,34 @@ hermes-acp = "acp_adapter.entry:main"
 [tool.setuptools]
 py-modules = ["run_agent", "model_tools", "toolsets", "batch_runner", "trajectory_compressor", "toolset_distributions", "cli", "hermes_bootstrap", "hermes_constants", "hermes_state", "hermes_time", "hermes_logging", "utils"]
 
+[tool.setuptools.package-dir]
+business_dna_schema = "packages/business-dna-schema"
+
 [tool.setuptools.package-data]
 hermes_cli = ["web_dist/**/*"]
 gateway = ["assets/**/*"]
 
 [tool.setuptools.packages.find]
-include = ["agent", "agent.*", "tools", "tools.*", "hermes_cli", "gateway", "gateway.*", "tui_gateway", "tui_gateway.*", "cron", "acp_adapter", "plugins", "plugins.*", "providers", "providers.*"]
+include = [
+  "agent",
+  "agent.*",
+  "tools",
+  "tools.*",
+  "hermes_cli",
+  "gateway",
+  "gateway.*",
+  "tui_gateway",
+  "tui_gateway.*",
+  "cron",
+  "acp_adapter",
+  "plugins",
+  "plugins.*",
+  "providers",
+  "providers.*",
+  "business_dna_schema",
+  "services",
+  "services.*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

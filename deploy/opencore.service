@@ -1,0 +1,33 @@
+# OpenCore CLI gateway — systemd unit (Luminara Digital / Hostinger VPS)
+# Underlying runtime: Hermes Agent gateway (MIT). User-facing name: OpenCore.
+#
+# Install: sudo cp deploy/opencore.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now opencore
+
+[Unit]
+Description=Luminara Agent — Luminara Digital
+Documentation=https://github.com/LuminaraDigital/OpenCore_CLI
+After=network-online.target redis-server.service
+Wants=network-online.target
+Requires=redis-server.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/opencore/OpenCore_CLI
+EnvironmentFile=-/opt/opencore/OpenCore_CLI/.env
+Environment=LUMINARA_HOME=/opt/luminara/.luminara
+Environment=OPENCORE_HOME=/opt/luminara/.luminara
+Environment=PATH=/opt/opencore/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/opencore/.venv/bin/opencore gateway run --replace
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=opencore
+
+[Install]
+WantedBy=multi-user.target

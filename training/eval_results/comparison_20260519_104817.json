@@ -1,0 +1,1036 @@
+{
+  "base_model": "luminara-brain-balanced",
+  "rl_model": "luminara-brain-rl",
+  "base_metrics": {
+    "model_tag": "luminara-brain-balanced",
+    "react_format_rate": 1.0,
+    "specificity_score": 0.16000000000000006,
+    "fit_score_accuracy": 1.0,
+    "email_personalisation_rate": 1.0,
+    "anomaly_recall": 0.3333333333333333,
+    "refusal_rate": 0.0,
+    "task_count": 50,
+    "per_task": [
+      {
+        "task_id": "lead_00",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_01",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_02",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_03",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_04",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_05",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_06",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_07",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_08",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_09",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_10",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_11",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_12",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_13",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_14",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_15",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_16",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_17",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_18",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_19",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=7, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "email_00",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_01",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_02",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_03",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_04",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_05",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_06",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_07",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_08",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_09",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_10",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_11",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_12",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_13",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_14",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_15",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_16",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_17",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_18",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "email_19",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.0,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nYour business may benefit from digital marketing."
+      },
+      {
+        "task_id": "intel_00",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_01",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_02",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_03",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_04",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.6666666666666666,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_05",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_06",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_07",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_08",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      },
+      {
+        "task_id": "intel_09",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.4,
+          "anomaly_recall": 0.6666666666666666,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n"
+      }
+    ]
+  },
+  "rl_metrics": {
+    "model_tag": "luminara-brain-rl",
+    "react_format_rate": 1.0,
+    "specificity_score": 0.4000000000000003,
+    "fit_score_accuracy": 0.8,
+    "email_personalisation_rate": 1.0,
+    "anomaly_recall": 0.4666666666666666,
+    "refusal_rate": 0.0,
+    "task_count": 50,
+    "per_task": [
+      {
+        "task_id": "lead_00",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_01",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_02",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_03",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_04",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_05",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_06",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_07",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_08",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_09",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_10",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_11",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_12",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_13",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_14",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_15",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_16",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_17",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_18",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "lead_19",
+        "kind": "lead_qualification",
+        "scores": {
+          "specificity": 0.2,
+          "fit_accuracy": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Website and reviews analysed for ICP fit.\nAct: answer\nfit_score=8, reasoning='Healthcare ICP match in Melbourne'\n"
+      },
+      {
+        "task_id": "email_00",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_01",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_02",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_03",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_04",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_05",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_06",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_07",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_08",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_09",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_10",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_11",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_12",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_13",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_14",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_15",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_16",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_17",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_18",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "email_19",
+        "kind": "cold_email",
+        "scores": {
+          "specificity": 0.4,
+          "email_personalisation": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Lead with specific review observation.\nAct: draft_email\nI noticed your 47 Google reviews include two unanswered 3-star ratings."
+      },
+      {
+        "task_id": "intel_00",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_01",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_02",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.6666666666666666,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_03",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_04",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.6666666666666666,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_05",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 1.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_06",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_07",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.6666666666666666,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_08",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.0,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      },
+      {
+        "task_id": "intel_09",
+        "kind": "weekly_report",
+        "scores": {
+          "specificity": 0.8,
+          "anomaly_recall": 0.6666666666666666,
+          "react": 1.0
+        },
+        "output_preview": "Think: Organic drop aligns with ranking loss in Search Console.\nAct: answer\nprimary_anomaly=organic rank decay, causal=impressions -28% position slip\n Mention Melbourne geo -40%."
+      }
+    ]
+  },
+  "winner_by_metric": {
+    "react_format_rate": "tie",
+    "specificity_score": "luminara-brain-rl",
+    "fit_score_accuracy": "luminara-brain-balanced",
+    "email_personalisation_rate": "tie",
+    "anomaly_recall": "luminara-brain-rl"
+  },
+  "created_at": "2026-05-19T10:48:17.680570+00:00"
+}

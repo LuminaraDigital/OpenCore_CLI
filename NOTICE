@@ -1,0 +1,18 @@
+OpenCore CLI
+Copyright (c) 2026 Luminara Digital (luminaradigital.io)
+All rights reserved.
+This software is a fork of Hermes Agent:
+  Copyright (c) 2024-2026 Nous Research, Inc. (nousresearch.com)
+  Source: https://github.com/NousResearch/hermes-agent
+  Licensed under the MIT License
+The MIT License applies to both the original Hermes Agent software
+and this derivative work (OpenCore CLI). A copy of the MIT License
+is included in the LICENSE file in the root of this repository.
+OpenCore CLI is an independent product. It is not affiliated with,
+sponsored by, or endorsed by Nous Research, Inc.
+Attribution: The self-improving agent loop, skills system, gateway
+architecture, memory system, and core toolset were originally
+developed by Nous Research and the Hermes Agent community.
+Luminara Digital has extended this work with custom branding,
+additional capabilities, and new original features.
+---

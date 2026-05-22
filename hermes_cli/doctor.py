@@ -358,7 +358,7 @@ def run_doctor(args):
         else:
             print(color(
                 f"  ✗ Failed to persist ack for {ack_target}. "
-                f"Check ~/.hermes/config.yaml is writable.",
+                f"Check {_DHH}/config.yaml is writable.",
                 Colors.RED,
             ))
             sys.exit(1)
@@ -679,7 +679,7 @@ def run_doctor(args):
                     if not configured:
                         check_fail(
                             f"model.provider '{runtime_provider}' is set but no API key is configured",
-                            "(check ~/.hermes/.env or run 'hermes setup')",
+                            f"(check {_DHH}/.env or run 'hermes setup')",
                         )
                         issues.append(
                             f"No credentials found for provider '{runtime_provider}'. "

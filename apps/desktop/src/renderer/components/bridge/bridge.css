@@ -1,0 +1,73 @@
+.ldx-bridge-panel {
+  margin-top: 2rem;
+}
+
+.ldx-allocation-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+
+.ldx-balance-num {
+  font-family: "Barlow Condensed", var(--font-heading), sans-serif;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--gold-light);
+}
+
+.ldx-arrow {
+  font-size: 2rem;
+  color: var(--gold);
+}
+
+.ldx-milestone {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ldx-milestone-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-top: 0.35rem;
+  flex: 1;
+  max-width: 200px;
+}
+
+.ldx-milestone-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--gold);
+}
+
+.ldx-utility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.ldx-utility-card {
+  padding: 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.migration-console section {
+  margin-bottom: 2rem;
+}
+
+.migration-console .check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+}

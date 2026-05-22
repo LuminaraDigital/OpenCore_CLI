@@ -1,0 +1,91 @@
+# Storefront API — common queries (API version in URL)
+
+# Products by handle
+query ProductByHandle($handle: String!) {
+  product(handle: $handle) {
+    id
+    title
+    description
+    handle
+    availableForSale
+    priceRange {
+      minVariantPrice { amount currencyCode }
+    }
+    images(first: 5) {
+      edges { node { url altText width height } }
+    }
+    variants(first: 20) {
+      edges {
+        node {
+          id
+          title
+          availableForSale
+          price { amount currencyCode }
+          selectedOptions { name value }
+        }
+      }
+    }
+  }
+}
+
+# Collection with products
+query CollectionByHandle($handle: String!, $first: Int = 12) {
+  collection(handle: $handle) {
+    id
+    title
+    products(first: $first) {
+      edges {
+        node {
+          id
+          title
+          handle
+          featuredImage { url altText }
+          priceRange {
+            minVariantPrice { amount currencyCode }
+          }
+        }
+      }
+    }
+  }
+}
+
+# Create cart
+mutation CartCreate($lines: [CartLineInput!]!) {
+  cartCreate(input: { lines: $lines }) {
+    cart {
+      id
+      checkoutUrl
+      totalQuantity
+      cost {
+        totalAmount { amount currencyCode }
+      }
+    }
+    userErrors { field message }
+  }
+}
+
+# Add to cart
+mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
+  cartLinesAdd(cartId: $cartId, lines: $lines) {
+    cart {
+      id
+      checkoutUrl
+      lines(first: 20) {
+        edges {
+          node {
+            id
+            quantity
+            merchandise {
+              ... on ProductVariant {
+                id
+                title
+                product { title }
+              }
+            }
+          }
+        }
+      }
+    }
+    userErrors { field message }
+  }
+}

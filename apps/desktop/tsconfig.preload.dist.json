@@ -1,0 +1,10 @@
+﻿{
+  "extends": "C:/Users/lumin/Desktop/OpenCore_CLI/apps/desktop/tsconfig.preload.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "electron": ["C:/Users/lumin/AppData/Local/luminara-desktop-nm/node_modules/electron"]
+    }
+  },
+  "include": ["src/preload/**/*.ts", "src/shared/types.ts"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "luminara-renderer",
+  "private": true,
+  "description": "Renderer dependency manifest — install from apps/desktop (parent package.json)",
+  "dependencies": {
+    "@copilotkit/react-core": "^1.57.2",
+    "@copilotkit/react-ui": "^1.57.2",
+    "@copilotkit/runtime": "^1.57.2"
+  }
+}

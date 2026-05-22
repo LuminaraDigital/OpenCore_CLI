@@ -1,0 +1,146 @@
+.provenance-viewer {
+  background: #0d0d0d;
+  color: #e8e8e8;
+  font-family: "DM Sans", system-ui, sans-serif;
+  padding: 20px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.provenance-viewer h1 {
+  font-family: "Barlow Condensed", sans-serif;
+  color: #c9a84c;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.provenance-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  background: #141414;
+}
+
+.provenance-status-bar--valid {
+  border-color: #4a7c59;
+}
+
+.provenance-status-bar--invalid {
+  border-color: #e85454;
+  background: #1a1212;
+}
+
+.provenance-timeline {
+  position: relative;
+  padding-left: 28px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.provenance-timeline::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, #c9a84c, #3a3a3a);
+}
+
+.provenance-node {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  margin-left: 8px;
+}
+
+.provenance-node--tampered {
+  border-color: #e85454;
+  border-style: dashed;
+}
+
+.provenance-node::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c9a84c;
+  box-shadow: 0 0 8px rgba(201, 168, 76, 0.5);
+}
+
+.provenance-node--tampered::before {
+  background: #e85454;
+  box-shadow: 0 0 8px rgba(232, 84, 84, 0.5);
+}
+
+.provenance-node-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.provenance-node-title {
+  font-family: "Barlow Condensed", sans-serif;
+  color: #c9a84c;
+  font-size: 0.9rem;
+}
+
+.provenance-node-time {
+  font-size: 0.7rem;
+  color: #888;
+}
+
+.provenance-node-detail {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: #aaa;
+  font-family: ui-monospace, monospace;
+}
+
+.provenance-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.provenance-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.provenance-btn--gold {
+  background: #c9a84c;
+  color: #0d0d0d;
+}
+
+.provenance-btn--ghost {
+  background: transparent;
+  border: 1px solid #444;
+  color: #ccc;
+}
+
+.provenance-profile-select {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  color: #eee;
+  padding: 6px 10px;
+  border-radius: 4px;
+}

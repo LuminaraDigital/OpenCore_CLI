@@ -11,14 +11,14 @@ metadata:
     category: productivity
 ---
 
-# OpenCore Employees Skill
+# Luminara Employees Skill
 
-Teaches how to run a multi-agent org chart: **OpenCore CEO** → **specialists** → **workers**. Two paths exist: full **Paperclip** orchestration (external adapter) and the built-in **employees.yaml** system (no Paperclip).
+Teaches how to run a multi-agent org chart: **CEO** → **specialists** → **workers**. Two paths exist: full **Paperclip** orchestration (external adapter) and the built-in **employees.yaml** system (no Paperclip).
 
 ## When to Use
 
 - Delegate recurring specialist work (SEO, Shopify, Web3, ads) without bloating the CEO context.
-- Stand up a Paperclip board where Hermes agents are first-class employees.
+- Stand up a Paperclip board where Luminara specialist agents are first-class employees.
 - Enforce per-agent monthly USD budgets and audit task history.
 
 ## Prerequisites
@@ -26,7 +26,7 @@ Teaches how to run a multi-agent org chart: **OpenCore CEO** → **specialists**
 **Built-in employees (no Paperclip):**
 
 - `employees.yaml` at `{HERMES_HOME}/employees.yaml` (see repo `employees.yaml.example`).
-- API keys for each employee's `model` provider in `~/.opencore/.env`.
+- API keys for each employee's `model` provider in your OpenCore home `.env` (via `opencore setup`).
 - Task Brain enabled (default) for budget tracking.
 
 **Paperclip path:**
@@ -38,7 +38,7 @@ Teaches how to run a multi-agent org chart: **OpenCore CEO** → **specialists**
 npm install -g @nousresearch/hermes-paperclip-adapter
 ```
 
-- Hermes on `PATH` as `hermes` or `opencore`.
+- `luminara` on `PATH` (aliases: `hermes`, `opencore` for migration).
 - Adapter config at `~/.hermes/paperclip-adapter.json` (or `PAPERCLIP_ADAPTER_CONFIG`).
 
 ## Org Chart Model
@@ -77,7 +77,9 @@ mgr = get_employee_manager()
 result = mgr.delegate_to("shopify-dev", "Fix cart drawer z-index in theme.liquid")
 ```
 
-Each employee entry supports: `name`, `role`, `model`, `budget_usd_month`, `soul`, `enabled`.
+Each employee entry supports: `name`, `role`, `model`, `budget_usd_month`, `soul`, `enabled`, optional `skills` (list), optional `toolsets` (list).
+
+**content-publisher** — Ghost write + publish (`ghost-publisher`, `seo-aeo-geo` skills; Task Brain logs `published_url`). See `skills/content-assignment/`.
 
 ## Paperclip Adapter
 
