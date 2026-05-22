@@ -5,6 +5,8 @@ apps/desktop/node_modules/
 apps/backend/dist/
 apps/backend/build/
 **/luminara_desktop_backend.egg-info/
+opencore_cli.egg-info/
+hermes_agent.egg-info/
 agent_workspace/
 apps/backend/agent_workspace/
 **/__pycache__/
