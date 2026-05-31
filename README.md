@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/banner.png" alt="Luminara Agent" width="100%">
-</p>
-
 # Luminara Agent ✨
 
 <p align="center">
